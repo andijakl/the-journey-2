@@ -128,25 +128,14 @@ HBufC* CDbEngine::AllocReadDbResourceL(const TInt aDbResourceId)
 		// Get length of the text
 		TInt textLength = iRowset.ColLength(iTextColNo);
 
-		// Create the buffer for the text
-		
-		// Following is cooler, but crashes with kern-exec 3 on device.
-		/*HBufC* textRes = HBufC::NewLC(textLength);
-		TDes readDes = textRes->Des();
+		// Create the buffer for the text and read directly into it.
+		// Note: this needs a TPtr. Assigning Des() to a TDes object would cut off the
+		// pointer to the text and crash with kern-exec 3.
+		HBufC* textRes = HBufC::NewLC(textLength);
+		TPtr readDes(textRes->Des());
         readStream.ReadL(readDes, textLength);
-        readStream.Close();
-		CleanupStack::Pop(textRes);
-		CleanupStack::Pop();	// readStream*/
-		
-		// TODO: Find out if this doesn't work in a more elegant way, without
-		// the additional step using the tbuf.
-		TBuf<1300> tempText;
-        readStream.ReadL(tempText, textLength);
-        readStream.Close();
-		CleanupStack::Pop();	//readStream
-
-		HBufC* textRes = tempText.AllocL();
-        //CleanupStack::Pop(textRes);
+		CleanupStack::Pop();	// textRes
+		CleanupStack::PopAndDestroy();	// readStream
 
 		return textRes;
     }

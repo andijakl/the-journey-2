@@ -26,7 +26,7 @@ CAObj::~CAObj()
 //------------------------------------------------------------------------------
 void CAObj::AddObjectStateL(CAObjState* aObjectState)
 {
-	User::LeaveIfError(iObjectStates.Append(aObjectState));
+	NJourney2Functions::AppendOwnedL(iObjectStates, aObjectState);
 	if (iCurObjectStateNum < 0)
 		iCurObjectStateNum = 0;
 }
@@ -391,42 +391,44 @@ void CAObj::InternalizeL(RReadStream& aStream)
 		case NonInteractive:
 			{
 				CAObjState* tempObjState = new (ELeave) CAObjState();
+				NJourney2Functions::AppendOwnedL(iObjectStates, tempObjState);
 				tempObjState->InternalizeL(aStream);
-				iObjectStates.Append(tempObjState);
 				break;
 			}
 		case Person:
 			{
 				CAObjPersonState* tempObjState = new (ELeave) CAObjPersonState();
+				NJourney2Functions::AppendOwnedL(iObjectStates, tempObjState);
 				tempObjState->InternalizeL(aStream);
-				iObjectStates.Append(tempObjState);
 				break;
 			}
 		case Takeable:
 			{
 				CAObjTakeableState* tempObjState = new (ELeave) CAObjTakeableState();
+				NJourney2Functions::AppendOwnedL(iObjectStates, tempObjState);
 				tempObjState->InternalizeL(aStream);
-				iObjectStates.Append(tempObjState);
 				break;
 			}
 		case Useable:
 			{
 				CAObjUseableState* tempObjState = new (ELeave) CAObjUseableState();
+				NJourney2Functions::AppendOwnedL(iObjectStates, tempObjState);
 				tempObjState->InternalizeL(aStream);
-				iObjectStates.Append(tempObjState);
 				break;
 			}
 		case Inventory:
 			{
 				CAObjInventoryState* tempObjState = new (ELeave) CAObjInventoryState();
+				NJourney2Functions::AppendOwnedL(iObjectStates, tempObjState);
 				tempObjState->InternalizeL(aStream);
-				iObjectStates.Append(tempObjState);
 				break;
 			}
 
 		}
 	}
 
+	if (iCurObjectStateNum < -1 || iCurObjectStateNum >= iObjectStates.Count())
+		User::Leave(KErrCorrupt);
 
 	/*switch (iType)
 	{

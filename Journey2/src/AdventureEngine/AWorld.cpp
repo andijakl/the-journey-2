@@ -24,7 +24,7 @@ CAWorld::~CAWorld()
 //------------------------------------------------------------------------------
 void CAWorld::AddRoomL(CARoom* CARoom)
 {
-	User::LeaveIfError(iRooms.Append(CARoom));
+	NJourney2Functions::AppendOwnedL(iRooms, CARoom);
 }
 
 //------------------------------------------------------------------------------
@@ -65,7 +65,8 @@ CAObj* CAWorld::GetObject(TInt aId)
 //------------------------------------------------------------------------------
 void CAWorld::AddCutsceneL(TInt aId, TInt aTextResId, TInt aPicId)
 {
-	User::LeaveIfError(iCutscenes.Append(new (ELeave) CACutscene(aId)));
+	CACutscene* newCutscene = new (ELeave) CACutscene(aId);
+	NJourney2Functions::AppendOwnedL(iCutscenes, newCutscene);
 	AddCutsceneElementL(aTextResId, aPicId);
 }
 

@@ -219,7 +219,7 @@ TInt CAIcons::GetMenuAction(TInt aAnalyzeOkReturnId)
 TBool CAIcons::SetSelectedIcon(TInt aSelectIcon)
 {
 	TBool returnVar = ETrue;
-	if (aSelectIcon < NUM_ICONS && iMenus[aSelectIcon]->GetNumOfVisibleItems() > 0)
+	if (aSelectIcon >= 0 && aSelectIcon < NUM_ICONS && iMenus[aSelectIcon]->GetNumOfVisibleItems() > 0)
 	{
 		// Set the currently selected icon to the parameter only
 		// if this icon is active

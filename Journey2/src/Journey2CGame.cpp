@@ -23,6 +23,7 @@ _LIT(KRoomPicsName, "story_%d.dat");
 
 CJourney2CGame::CJourney2CGame(CJourney2VGame& aOwningView, TJourney2SharedData& aSharedData)
 :	iForeGround(EFalse),
+	iLoadingStoryPic(EFalse),
     iOwningView(aOwningView),
 	iSharedData(aSharedData)
 {
@@ -107,9 +108,9 @@ void CJourney2CGame::ConstructL(const TRect& /*aRect*/)
 CJourney2CGame::~CJourney2CGame()
 {
 	// Delete bitmaps
-    DELETE_AND_NULLZ(iBackBufferBmp);
     DELETE_AND_NULLZ(iBackBufferBmpGc);
     DELETE_AND_NULLZ(iBackBufferBmpDrawingDevice);
+    DELETE_AND_NULLZ(iBackBufferBmp);
 
 	// User interface
     DELETE_AND_NULLZ(iMenu);
@@ -195,19 +196,7 @@ void CJourney2CGame::Draw(const TRect& aRect) const
     // and a resource number is known.
     if (iLocationNameResId != NO_TEXT)
     {
-		// Print location name text
-        //CEikonEnv::Static()->ReadResource(textResource, iLocationNameResId);
-		HBufC* textRes = iSharedData.iResourceInterface->AllocReadAnyResourceLC(iLocationNameResId);
-
-#ifdef __UIQ__
-        iBackBufferBmpGc->UseFont(iEikonEnv->TitleFont());    
-#else
-        iBackBufferBmpGc->UseFont(iEikonEnv->AnnotationFont());  
-#endif
-        iBackBufferBmpGc->DrawText(*textRes, TRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), LOCATIONTEXT_Y_POS, CGraphicsContext::ECenter);
-
-		CleanupStack::PopAndDestroy(textRes);
-        iBackBufferBmpGc->DiscardFont();
+		TRAPD(titleError, DrawLocationNameL(iBackBufferBmpGc));
     }
 
 	// Print main text
@@ -246,14 +235,35 @@ void CJourney2CGame::Draw(const TRect& aRect) const
 	DrawSoftkeyLabels(iBackBufferBmpGc);
 
 	// Draw Item-list Popup
-	iEngine->iIcons->DrawPopUp(iBackBufferBmp, iBackBufferBmpGc, iSharedData.iSettings.iShowMenuNumbers);
+	// Loading the texts can leave, but this must not happen in a draw function.
+	TRAPD(popupError, iEngine->iIcons->DrawPopUp(iBackBufferBmp, iBackBufferBmpGc, iSharedData.iSettings.iShowMenuNumbers));
 
 
 	if (iIsMenuActive)
-		iMenu->Draw(iBackBufferBmp, iBackBufferBmpGc, iSharedData.iSettings.iShowMenuNumbers);
+	{
+		TRAPD(menuError, iMenu->Draw(iBackBufferBmp, iBackBufferBmpGc, iSharedData.iSettings.iShowMenuNumbers));
+	}
 
     gc.BitBlt(aRect.iTl, iBackBufferBmp, aRect);
     //gc.BitBlt(TPoint(0,0), iBackBufferBmp);
+}
+
+//------------------------------------------------------------------------------
+void CJourney2CGame::DrawLocationNameL(CFbsBitGc* aBmpGc) const
+{
+	// Print location name text
+    //CEikonEnv::Static()->ReadResource(textResource, iLocationNameResId);
+	HBufC* textRes = iSharedData.iResourceInterface->AllocReadAnyResourceLC(iLocationNameResId);
+
+#ifdef __UIQ__
+    aBmpGc->UseFont(iEikonEnv->TitleFont());    
+#else
+    aBmpGc->UseFont(iEikonEnv->AnnotationFont());  
+#endif
+    aBmpGc->DrawText(*textRes, TRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), LOCATIONTEXT_Y_POS, CGraphicsContext::ECenter);
+
+	CleanupStack::PopAndDestroy(textRes);
+    aBmpGc->DiscardFont();
 }
 
 //------------------------------------------------------------------------------
@@ -297,22 +307,20 @@ TBool CJourney2CGame::SetStoryPicL(const TInt aBmpId)
 			// The picture with this ID is not part of the storypic-file we've currently cached.
 			DELETE_AND_NULLZ(iBmpStory);
 			DELETE_AND_NULLZ(iBmpStoryM);
+			// If loading fails, make sure that it's tried again the next time.
+			iCurStoryPicId = NO_PIC;
 
 			// Integer division, comma values are not interesting for us.
 			// -1: fix to let game pic ids start at 1 while for the file they start at 0.
 			// don't save the corrected value to keep this internal stuff internal and to not
 			// influence the engine with problems that don't belong there.
 			const TInt loadFileNumber = (aBmpId - 1) / NUM_OF_PICS_PER_FILE;
-			// Make the new filename
-			TBuf<15> newStoryPicsFilename;
-			newStoryPicsFilename.Format(KRoomPicsName, loadFileNumber);
-			// Load the file
-			iBmpStory = CPngLoader::LoadImageL(newStoryPicsFilename, EColor4K);
-
-			// Transparent color: 34/17/0
-			// Warning - This calculation only works for EColor4K-Pictures!!
-			TUint16 maskColor = (MASK_RED / 17) << 8 | (MASK_GREEN / 17) << 4 | (MASK_BLUE / 17);
-			iBmpStoryM = NBitmapMethods::CreateMaskL(iBmpStory, ETrue, maskColor);
+			// Load the file. The image loader starts the active scheduler while waiting, so
+			// key events and timers are still executed. They are ignored until it's finished.
+			iLoadingStoryPic = ETrue;
+			TRAPD(err, LoadStoryPicFileL(loadFileNumber));
+			iLoadingStoryPic = EFalse;
+			User::LeaveIfError(err);
 
 			iBmpStoryLoadedId = loadFileNumber * NUM_OF_PICS_PER_FILE;
 
@@ -324,6 +332,33 @@ TBool CJourney2CGame::SetStoryPicL(const TInt aBmpId)
 	{
 		return EFalse;
 	}
+}
+
+//------------------------------------------------------------------------------
+void CJourney2CGame::LoadStoryPicFileL(TInt aFileNumber)
+{
+	// Make the new filename
+	TBuf<15> newStoryPicsFilename;
+	newStoryPicsFilename.Format(KRoomPicsName, aFileNumber);
+	// Load the file
+	CFbsBitmap* newBmpStory = CPngLoader::LoadImageL(newStoryPicsFilename, EColor4K);
+	CleanupStack::PushL(newBmpStory);
+
+	// Transparent color: 34/17/0
+	// Warning - This calculation only works for EColor4K-Pictures!!
+	TUint16 maskColor = (MASK_RED / 17) << 8 | (MASK_GREEN / 17) << 4 | (MASK_BLUE / 17);
+	CFbsBitmap* newBmpStoryM = NBitmapMethods::CreateMaskL(newBmpStory, ETrue, maskColor);
+	CleanupStack::Pop();	// newBmpStory
+
+	// Only use the picture together with its mask
+	iBmpStory = newBmpStory;
+	iBmpStoryM = newBmpStoryM;
+}
+
+//------------------------------------------------------------------------------
+TBool CJourney2CGame::IsLoadingStoryPic() const
+{
+	return iLoadingStoryPic;
 }
 
 //------------------------------------------------------------------------------
@@ -480,6 +515,9 @@ void CJourney2CGame::DrawSoftkeyLabels(CFbsBitGc* aBmpGc) const
 //------------------------------------------------------------------------------
 TKeyResponse CJourney2CGame::OfferKeyEventL(const TKeyEvent& aKeyEvent, TEventCode aType)
 {
+    if (iLoadingStoryPic)
+        return EKeyWasConsumed;
+
     TKeyResponse returnVal = EKeyWasNotConsumed;
 	if(aType == EEventKey)
 	{
@@ -488,9 +526,11 @@ TKeyResponse CJourney2CGame::OfferKeyEventL(const TKeyEvent& aKeyEvent, TEventCo
 			if( aKeyEvent.iRepeats > 0 )
 			{
 				RAknKeyLock keyLock;
-				keyLock.Connect ();
-				keyLock.EnableKeyLock() ;
-				keyLock.Close() ;
+				if (keyLock.Connect () == KErrNone)
+				{
+					keyLock.EnableKeyLock() ;
+					keyLock.Close() ;
+				}
 			}
 		}
 	}
@@ -663,6 +703,9 @@ TKeyResponse CJourney2CGame::OfferKeyEventL(const TKeyEvent& aKeyEvent, TEventCo
 //------------------------------------------------------------------------------
 void CJourney2CGame::HandlePointerEventL(const TPointerEvent& aPointerEvent)
 {
+    if (iLoadingStoryPic)
+        return;
+
 	if ( aPointerEvent.iType==TPointerEvent::EButton1Down )
     {
         if (iIsMenuActive)

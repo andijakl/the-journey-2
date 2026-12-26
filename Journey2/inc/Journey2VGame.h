@@ -93,6 +93,8 @@ class CJourney2VGame : public CAknView
 		void NextTick( void );
 		TBool CheckCall( void ); 
 		void StopTimer(void);
+		void SaveBeforeClosing();
+		void CreateContainerL(TBool aStartNewGame);
 
     private: // Data
         /**

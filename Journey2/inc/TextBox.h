@@ -88,6 +88,8 @@ public:     // Own public functions
 
 private:    // Own private functions
 	void Reset();
+	/// Divides the text into the lines visible on the current page.
+	void CalculateLinesL();
 
 public:     // Public data
 

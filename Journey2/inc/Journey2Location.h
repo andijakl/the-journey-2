@@ -63,7 +63,7 @@ public:
 * Encapsulates the location tracking functionality. Provides methods to
 * get the cell id, stores them and administrates the game areas.
 */
-class CJourney2Location
+class CJourney2Location : public CBase
 {
 public:
     /// Creation of the class with cleanup stack handling
@@ -74,6 +74,9 @@ public:
 
     /// Initialize contents of the class
 	void ConstructL();
+
+    /// Forget all areas, for starting a new game
+	void ResetL();
 
     /// Destructor
     ~CJourney2Location();

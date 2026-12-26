@@ -84,6 +84,10 @@ CFbsBitmap* CPngLoader::LoadImageL(const TDesC& aFilename, const TDisplayMode aD
 // performs the actual reading and conversion of the image
 void CPngLoader::ReadImageL()
 {   
+    // The constructor can't leave, so check here if copying the filename worked.
+    if (!iFilename)
+        User::Leave(KErrNoMemory);
+
     iConverter = CMdaImageFileToBitmapUtility::NewL(*this);
     iConverter->OpenL(*iFilename);
 

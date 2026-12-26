@@ -26,7 +26,7 @@ CAObjPersonState::~CAObjPersonState()
 //------------------------------------------------------------------------------
 void CAObjPersonState::AddTalkActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iObjectStateTalkActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iObjectStateTalkActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------

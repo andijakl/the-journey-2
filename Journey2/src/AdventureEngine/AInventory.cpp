@@ -23,7 +23,13 @@ CAInventory::~CAInventory()
 //------------------------------------------------------------------------------
 void CAInventory::AddObjectL(CAObj* aNewObject)
 {
-	iObjects.Append(aNewObject);
+	NJourney2Functions::AppendOwnedL(iObjects, aNewObject);
+}
+
+//------------------------------------------------------------------------------
+void CAInventory::Reset()
+{
+	iObjects.ResetAndDestroy();
 }
 
 //------------------------------------------------------------------------------

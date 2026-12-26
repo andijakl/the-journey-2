@@ -26,7 +26,7 @@ CAObjUseableState::~CAObjUseableState()
 //------------------------------------------------------------------------------
 void CAObjUseableState::AddUseActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iObjectStateUseActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iObjectStateUseActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------

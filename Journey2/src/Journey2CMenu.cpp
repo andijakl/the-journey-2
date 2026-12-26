@@ -94,50 +94,14 @@ void CJourney2CMenu::ConstructL(const TRect& /*aRect*/)
 
 	iHelpActive = EFalse;
 
-	// Check if game progress file exists
-    TBool progressFileExists = ETrue;
-    /*
-	TFileName fullName;
-    NJourney2Functions::AppendFullPath(KProgressFilename, fullName);
-	*/
-	TFileName fullName = iSharedData.iCommInterface->GetProgressFilename();
-
-	RFile checkFile;
-    RFs fileServerSession;
-    User::LeaveIfError(fileServerSession.Connect());
-    CleanupClosePushL(fileServerSession);
-	TInt errorCode = checkFile.Open(fileServerSession, fullName, EFileRead);
-
-	if (errorCode == KErrNotFound)
-    {
+	// Check if a valid game progress file exists. If the file is damaged,
+	// treat it like a missing file - the user has to be able to start the game.
+    TBool progressFileExists = EFalse;
+	TRAPD(progressError, progressFileExists = CheckProgressFileL());
+	if (progressError == KErrNoMemory)
+		User::Leave(progressError);
+	else if (progressError != KErrNone)
 		progressFileExists = EFalse;
-    }
-
-	checkFile.Close();
-	
-	if (progressFileExists)
-	{
-		// Also check the version number of the progress file (if it matches with
-		// the adventure engine used by this app).
-		CFileStore* store = CDirectFileStore::OpenLC(fileServerSession, fullName, EFileRead);
-
-		// Open the data stream inside the store
-		RStoreReadStream stream;
-		stream.OpenLC(*store, store->Root());
-
-		// Read file version
-		TInt fileVersion = stream.ReadInt32L();
-
-		// Delete all the remaining stuff on the cleanup stack
-		// (store, stream)
-		CleanupStack::PopAndDestroy(2);
-
-		progressFileExists = (fileVersion == ADVENTUREENGINE_FILE_VERSION_NUMBER);
-	}
-
-    //fileServerSession.Close();
-    // Close file server session
-    CleanupStack::PopAndDestroy();
 	
     LoadArtL();
 	
@@ -151,6 +115,35 @@ void CJourney2CMenu::ConstructL(const TRect& /*aRect*/)
     }
 
 
+//------------------------------------------------------------------------------
+TBool CJourney2CMenu::CheckProgressFileL()
+{
+	TFileName fullName = iSharedData.iCommInterface->GetProgressFilename();
+
+    RFs fileServerSession;
+    User::LeaveIfError(fileServerSession.Connect());
+    CleanupClosePushL(fileServerSession);
+
+	// Leaves if the file does not exist
+	CFileStore* store = CDirectFileStore::OpenLC(fileServerSession, fullName, EFileRead);
+
+	// Open the data stream inside the store
+	RStoreReadStream stream;
+	stream.OpenLC(*store, store->Root());
+
+	// Check the version number of the progress file (if it matches with
+	// the adventure engine used by this app).
+	TInt fileVersion = stream.ReadInt32L();
+
+	// Delete all the remaining stuff on the cleanup stack
+	// (file server session, store, stream)
+	CleanupStack::PopAndDestroy(3);
+
+	return (fileVersion == ADVENTUREENGINE_FILE_VERSION_NUMBER);
+}
+
+
+//------------------------------------------------------------------------------
 void CJourney2CMenu::InitMenuL(TBool showContinue)
 {
 	// Don't draw the menu in the correct center but a bit below it, to give the 
@@ -258,9 +251,9 @@ CJourney2CMenu::~CJourney2CMenu()
 	DELETE_AND_NULLZ(iHelpTextBox);
 
 	// Delete bitmaps
-    DELETE_AND_NULLZ(iBackBufferBmp);
     DELETE_AND_NULLZ(iBackBufferBmpGc);
     DELETE_AND_NULLZ(iBackBufferBmpDrawingDevice);
+    DELETE_AND_NULLZ(iBackBufferBmp);
     DELETE_AND_NULLZ(iBmpIntroScreen);
     DELETE_AND_NULLZ(iBmpNumbers);
     DELETE_AND_NULLZ(iBmpNumbersM);
@@ -334,7 +327,7 @@ void CJourney2CMenu::Draw(const TRect& aRect) const
 #endif
 
 	// Draw main menu
-	iMenu->Draw(iBackBufferBmp, iBackBufferBmpGc, iSharedData.iSettings.iShowMenuNumbers);
+	TRAPD(menuError, iMenu->Draw(iBackBufferBmp, iBackBufferBmpGc, iSharedData.iSettings.iShowMenuNumbers));
 
 	// Help textbox
 	if (iHelpActive)
@@ -783,11 +776,16 @@ void CJourney2CMenu::ExecuteCommandId(TInt aCommandId)
 		    {
 			    TBuf<70> textResource;
 			    CEikonEnv::Static()->ReadResource(textResource, R_REG_NO);
-			    TBuf<20> tempImei = iSharedData.iSecurityInterface->GetImeiString();
+			    // Leave room for the separators
+			    const TDesC& imei = iSharedData.iSecurityInterface->GetImeiString();
+			    TBuf<20> tempImei(imei.Left(Min(imei.Length(), 17)));
 			    _LIT(KImeiSep, "-");
-			    tempImei.Insert(6, KImeiSep);
-			    tempImei.Insert(9, KImeiSep);
-			    tempImei.Insert(16, KImeiSep);
+			    if (tempImei.Length() >= 14)
+			    {
+				    tempImei.Insert(6, KImeiSep);
+				    tempImei.Insert(9, KImeiSep);
+				    tempImei.Insert(16, KImeiSep);
+			    }
 			    textResource.Append(tempImei);
 			    iHelpTextBox->SetTextL(textResource);
 			    iHelpActive = ETrue;

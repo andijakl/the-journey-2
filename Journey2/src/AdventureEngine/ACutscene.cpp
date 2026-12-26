@@ -107,12 +107,12 @@ void CACutscene::InternalizeL(RReadStream& aStream)
 	iTextResIds.Close();
 	count = aStream.ReadInt32L();
 	for (i=0; i<count; i++)
-		iTextResIds.Append(aStream.ReadInt32L());
+		User::LeaveIfError(iTextResIds.Append(aStream.ReadInt32L()));
 
 	iPicIds.Close();
 	count = aStream.ReadInt32L();
 	for (i=0; i<count; i++)
-		iPicIds.Append(aStream.ReadInt32L());
+		User::LeaveIfError(iPicIds.Append(aStream.ReadInt32L()));
 }
 
 

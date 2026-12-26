@@ -93,24 +93,46 @@ void CJourney2Engine::StartNewGameL()
     StartTimerL();
     iJustStartedGame = ETrue;
 	
-	// Auto-Save game
-	SaveGameProgressL();
-
+	// Auto-Save game. Also start the game if saving is not possible (e.g. disk full).
+	TRAPD(saveError, SaveGameProgressL());
 }
 
 //------------------------------------------------------------------------------
 void CJourney2Engine::ContinueGameL()
 {
-	if (GameProgressFileExists())
-    {
-		LoadGameProgressL();
-		StartTimerL();
-		iJustStartedGame = ETrue;
-    }
-	else
+	TRAPD(loadError, LoadGameProgressL());
+
+	if (loadError == KErrNotFound || loadError == KErrPathNotFound ||
+		loadError == KErrCorrupt || loadError == KErrEof)
 	{
+		// There is no saved game, or it is damaged or from another version.
+		// Remove what has already been loaded and start a new game.
+		ResetGameProgressL();
         StartNewGameL();
 	}
+	else
+	{
+		// For all other errors (e.g. out of memory), keep the saved game.
+		User::LeaveIfError(loadError);
+		StartTimerL();
+		iJustStartedGame = ETrue;
+	}
+}
+
+//------------------------------------------------------------------------------
+void CJourney2Engine::ResetGameProgressL()
+{
+	iCurUseWithFailTextResId = 0;
+	iActiveCutsceneId = NO_OBJ;
+	iLocationSearchActive = ETrue;
+
+	CAWorld* newWorld = new (ELeave) CAWorld();
+	delete iWorld;
+	iWorld = newWorld;
+
+	// Do not recreate the inventory, as the icons have a pointer to it.
+	iInventory->Reset();
+	iLocation->ResetL();
 }
 
 //------------------------------------------------------------------------------
@@ -186,8 +208,8 @@ void CJourney2Engine::UpdateScreenL(TInt aCurrentRoomId)
 				iIcons->RefreshInventoryL();
 				redrawScreen = ETrue;
 
-				// Auto-Save game
-				SaveGameProgressL();
+				// Auto-Save game. If this fails, still update the screen.
+				TRAPD(saveError, SaveGameProgressL());
 
 				// Play sound file
 				if (!iCallInProgress)
@@ -264,9 +286,15 @@ TInt CJourney2Engine::TimerCallBackL(TAny* aObject)
 //------------------------------------------------------------------------------
 TInt CJourney2Engine::DoCallBackL()
 {
+	// While a picture is being loaded, the active scheduler is running and executes
+	// this timer as well. Don't change the room before loading is finished.
+	if (iOwningControl->IsLoadingStoryPic())
+		return ETrue;
+
 	if (iLocationSearchActive || iJustStartedGame)
 	{
-		TInt curRoomId = iLocation->DoLocationCheckL();
+		TInt curRoomId = NO_ROOM;
+		TRAPD(locationError, curRoomId = iLocation->DoLocationCheckL());
 		TRAPD(error, UpdateScreenL(curRoomId));
 	}
 
@@ -334,6 +362,8 @@ void CJourney2Engine::HandleObjectSelectionL(TInt aObjId)
 		TInt menuAction = iIcons->GetMenuAction(aObjId);
 
 		CARoom* curRoom = iWorld->GetRoom(iCurrentRoomId);
+		if (!curRoom)
+			return;
 		TBool refreshUI = EFalse;
 		TInt textResourceId = NO_TEXT;
 
@@ -356,6 +386,12 @@ void CJourney2Engine::HandleObjectSelectionL(TInt aObjId)
 				curObj = iInventory->GetObjectWithId( iIcons->GetSelectedItemObjId() );
 			else
 				curObj = curRoom->GetObjectWithId(aObjId);
+
+			if (!curObj)
+			{
+				iIcons->ClosePopUp();
+				return;
+			}
 
 			// Get info and actions
 			switch (menuAction)
@@ -612,7 +648,6 @@ void CJourney2Engine::DeleteGameProgress()
 //------------------------------------------------------------------------------
 void CJourney2Engine::SaveGameProgressL()
 {
-    // Create a direct file store that will contain the game progress
 	TFileName fullName = iSharedData.iCommInterface->GetProgressFilename();
 	iFileServerSession.MkDirAll(fullName);
 
@@ -640,7 +675,29 @@ void CJourney2Engine::SaveGameProgressL()
 	}
 
 	// --- Save game progress
-    CFileStore* store = CDirectFileStore::ReplaceLC(iFileServerSession, fullName, EFileWrite);
+	// Write to a temporary file first and only replace the previous saved game when
+	// everything worked. Otherwise, it would be lost if the battery runs out while saving.
+	_LIT(KTempFileExtension, ".tmp");
+	HBufC* tempName = HBufC::NewLC(fullName.Length() + 4);
+	TPtr tempNameDes(tempName->Des());
+	tempNameDes.Copy(fullName);
+	tempNameDes.Append(KTempFileExtension);
+
+	TRAP(err, WriteGameProgressL(*tempName));
+	if (err == KErrNone)
+		err = iFileServerSession.Replace(*tempName, fullName);
+	if (err != KErrNone)
+		iFileServerSession.Delete(*tempName);
+
+    CleanupStack::PopAndDestroy();	// tempName
+	User::LeaveIfError(err);
+}
+
+//------------------------------------------------------------------------------
+void CJourney2Engine::WriteGameProgressL(const TDesC& aFileName)
+{
+    // Create a direct file store that will contain the game progress
+    CFileStore* store = CDirectFileStore::ReplaceLC(iFileServerSession, aFileName, EFileWrite);
     store->SetTypeL(KDirectFileStoreLayoutUid);
 
     // Create the stream
@@ -703,27 +760,11 @@ void CJourney2Engine::LoadGameProgressL()
 //------------------------------------------------------------------------------
 TBool CJourney2Engine::GameProgressFileExists()
 {
-	TBool returnVar = ETrue;
-
-    // Create full filename
-	TFileName fullName = iSharedData.iCommInterface->GetProgressFilename();
-
-    // Try to open the file
-	RFile checkFile;
-	TInt errorCode = checkFile.Open(iFileServerSession, fullName, EFileRead);
-    // If the file is not found, return false.
-	if (errorCode == KErrNotFound)
+	// Only return true if the file exists, can be read and has the correct version.
+	TBool returnVar = EFalse;
+	TRAPD(err, returnVar = CheckProgressFileVersionL());
+	if (err != KErrNone)
 		returnVar = EFalse;
-
-    // Close the handle to the file
-	checkFile.Close();
-
-	if (returnVar)
-	{
-		// If the file was found, check the version of the adventure engine.
-		// Only return true if not only the file exists, but is also the correct version.
-		returnVar = CheckProgressFileVersionL();
-	}
 
 	return returnVar;
 }

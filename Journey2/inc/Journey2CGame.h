@@ -125,6 +125,11 @@ class CJourney2CGame : public CCoeControl
 		TBool SetStoryPicL(const TInt aBmpId);
 
         /**
+        * Whether a story picture is being loaded at the moment.
+        */
+		TBool IsLoadingStoryPic() const;
+
+        /**
         * Updates the text displayed in the story text box.
 		* @param aTextResourceId the ID of the new text to be displayed.
 		* @param aForceUpdate if the same text is aready being displayed, scroll
@@ -174,6 +179,8 @@ class CJourney2CGame : public CCoeControl
     private: // Own functions
 		void LoadArtL();
 		void LoadSoundsL();
+		void LoadStoryPicFileL(TInt aFileNumber);
+		void DrawLocationNameL(CFbsBitGc* aBmpGc) const;
 		void DrawSoftkeyLabels(CFbsBitGc* aBmpGc) const;
 
         void ExecuteCommandId(TInt aCommandId);
@@ -189,6 +196,7 @@ class CJourney2CGame : public CCoeControl
         TBool iForeGround;
 
     private: //data
+		TBool iLoadingStoryPic;
 		CJourney2VGame& iOwningView;
 		TJourney2SharedData& iSharedData;
 

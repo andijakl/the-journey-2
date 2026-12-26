@@ -30,7 +30,7 @@ CAObjTakeableState::~CAObjTakeableState()
 //------------------------------------------------------------------------------
 void CAObjTakeableState::AddTakeActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iObjectStateTakeActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iObjectStateTakeActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------
@@ -51,7 +51,7 @@ TAAction* CAObjTakeableState::GetTakeAction(TInt aNum)
 //------------------------------------------------------------------------------
 void CAObjTakeableState::AddUseActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iObjectStateUseActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iObjectStateUseActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------

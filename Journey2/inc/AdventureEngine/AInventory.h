@@ -20,6 +20,8 @@ public:
 
 public:     // Own public functions
     void AddObjectL(CAObj* aNewObject);
+    /// Delete all objects
+    void Reset();
     CAObj* GetObject(TInt aNum);
     TInt GetNumOfObjects();
 	TInt GetNumOfVisibleObjects();

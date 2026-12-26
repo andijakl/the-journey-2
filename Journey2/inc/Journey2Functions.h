@@ -44,15 +44,32 @@ namespace NJourney2Functions
 			aArray[i]->ExternalizeL(aStream);
 	}
 
+	/**
+	* Adds an object to a pointer array, which takes ownership of it. If there is
+	* not enough memory to add it, the object is deleted before leaving.
+	*/
+	template <class T, class U>
+		void AppendOwnedL(T& aArray, U* aObject)
+	{
+		TInt err = aArray.Append(aObject);
+		if (err != KErrNone)
+		{
+			delete aObject;
+			User::Leave(err);
+		}
+	}
+
 	template <class T, class U>
 		void ReadFileToArrayL(RReadStream& aStream, T& aArray)
 	{
 		TInt count = aStream.ReadInt32L();
 		for (TInt i=0; i<count; i++)
 		{
+			// The array owns the object before it is read, so that it
+			// is also deleted if reading it leaves.
 			U* tempObj = new (ELeave) U();
+			AppendOwnedL(aArray, tempObj);
 			tempObj->InternalizeL(aStream);
-			aArray.Append(tempObj);
 		}
 	}
 }

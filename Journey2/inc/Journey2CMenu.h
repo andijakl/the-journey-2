@@ -132,6 +132,12 @@ class CJourney2CMenu : public CCoeControl, MCoeControlObserver
 		*/
 		void InitMenuL(TBool showContinue);
 
+		/**
+		* Checks if a saved game exists and has the correct version.
+		* Leaves if the file does not exist or is damaged.
+		*/
+		TBool CheckProgressFileL();
+
 		void DrawDemoTextL(CFbsBitGc* aBmpGc) const;
 		void DrawCorporateTextL(CFbsBitGc* aBmpGc) const;
 		

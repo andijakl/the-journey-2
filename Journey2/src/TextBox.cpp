@@ -88,6 +88,140 @@ void CTextBox::SetScrollType(eScrollTypes aScrollType)
 }
 
 //------------------------------------------------------------------------------
+void CTextBox::CalculateLinesL()
+{
+	TInt i;
+	TInt copyStart = iCurStartAtTextPos;
+	TPtrC tempText;
+	TInt curLine;
+
+	// We'll display a new page - do line breaking stuff.
+	// Reset the cache-arrays
+	iCurLinesStart.Close();
+	iCurLinesLength.Close();
+
+	TPtrC analyzeSeg;
+	RArray<TInt> possibleDividePos;
+	RArray<TInt> removeChars;
+	CleanupClosePushL(possibleDividePos);
+	CleanupClosePushL(removeChars);
+
+	iCurEndAtTextPos = -1;
+
+	for (curLine = 0; curLine < iNumLines; curLine++)
+	{
+		TInt copyLength = MAX_CHARS_PER_LINE;
+		if ((copyStart + copyLength) > iTextLength)
+			copyLength = iTextLength - copyStart;
+
+		tempText.Set(iTextCache->Mid(copyStart, copyLength));
+
+		// Get the places of all spaces and "-" in the text where it could possibly be divided
+		possibleDividePos.Close();
+		removeChars.Close();
+
+		TBool removeReturn = EFalse;
+		for (i=0; i<copyLength; i++)
+		{
+			analyzeSeg.Set(tempText.Mid(i,1));
+			if (analyzeSeg.Compare(KCharReturn) == 0)
+			{
+				removeReturn = ETrue;
+			}
+			else if (analyzeSeg.Compare(KCharNewline) == 0)
+			{
+				if (removeReturn)
+				{
+					User::LeaveIfError(possibleDividePos.Append(i-1));
+					User::LeaveIfError(removeChars.Append(2));
+				}
+				else
+				{
+					User::LeaveIfError(possibleDividePos.Append(i));
+					User::LeaveIfError(removeChars.Append(1));
+				}
+				break;
+			}
+			else if (analyzeSeg.Compare(KCharSpace) == 0)
+			{
+				User::LeaveIfError(possibleDividePos.Append(i));
+				User::LeaveIfError(removeChars.Append(1));
+			}
+			else if (analyzeSeg.Compare(KCharHyphen) == 0)
+			{
+				User::LeaveIfError(possibleDividePos.Append(i+1));
+				User::LeaveIfError(removeChars.Append(0));
+			}
+		}
+		if (copyLength < MAX_CHARS_PER_LINE)
+		{
+			// We're at the end of the text. Also add the end of the text.
+			User::LeaveIfError(possibleDividePos.Append(copyLength));
+			User::LeaveIfError(removeChars.Append(0));
+
+		}
+		TInt prevLineLength = 0;
+		TInt curLineLength = 0;
+		TInt divideAtCharAtArrayPos = -1;
+		for (i=0; i<possibleDividePos.Count(); i++)
+		{
+			analyzeSeg.Set(tempText.Mid(0, possibleDividePos[i]));
+			curLineLength = iFontUsed->TextWidthInPixels(analyzeSeg);
+			if (prevLineLength < iSize.iWidth && curLineLength >= iSize.iWidth)
+			{
+				divideAtCharAtArrayPos = i - 1;
+				break;
+			}
+			prevLineLength = curLineLength;
+		}
+
+		if (divideAtCharAtArrayPos == -1 && copyLength < MAX_CHARS_PER_LINE)
+		{
+			// The text is too short for this line and the rest of the
+			// text fits into the line, it doesn't need to be divided.
+			User::LeaveIfError(possibleDividePos.Append(copyLength));
+			User::LeaveIfError(removeChars.Append(0));
+			divideAtCharAtArrayPos = possibleDividePos.Count() - 1;
+		}
+
+		if (divideAtCharAtArrayPos == -1)
+			divideAtCharAtArrayPos = possibleDividePos.Count() - 1;
+
+		if (divideAtCharAtArrayPos > -1)
+		{
+			User::LeaveIfError(iCurLinesStart.Append(copyStart));
+			User::LeaveIfError(iCurLinesLength.Append(possibleDividePos[divideAtCharAtArrayPos]));
+			//analyzeSeg.Set(tempText.Mid(0, dividePos[divideAtCharAtArrayPos]));
+			copyStart += possibleDividePos[divideAtCharAtArrayPos];
+			copyStart += removeChars[divideAtCharAtArrayPos];
+			//TPoint curTextPos(iTopLeft.iX, iTopLeft.iY + curLine * iTextYOffset + iFontHeight);
+			//aBmpGc->DrawText(analyzeSeg, curTextPos);
+		}
+
+		if (copyStart >= iTextLength)
+		{
+			copyStart = iTextLength;
+			break;
+		}
+
+		if (iScrollType == ELine && curLine == 0)
+			iCurEndAtTextPos = copyStart;
+		else if (iScrollType == EPage1 && curLine == (iNumLines - 2))
+			iCurEndAtTextPos = copyStart;
+	}
+
+	if (iCurEndAtTextPos == -1)
+		iCurEndAtTextPos = copyStart;
+
+	iDisplayEndAtTextPos = copyStart;
+
+	CleanupStack::PopAndDestroy(2);	// removeChars, possibleDividePos
+
+	// Next time, use the cached linebreak positions
+	iDisplayNewPage = EFalse;
+}
+
+//------------------------------------------------------------------------------
 void CTextBox::Draw(CBitmapContext* aBmpGc)
 {
 	if (iTextLength == 0)
@@ -98,144 +232,29 @@ void CTextBox::Draw(CBitmapContext* aBmpGc)
 		// Just before, a scrolldown event has been received.
 		// -> Store the current text start position so that we
 		// don't have to search again when scrolling up.
-		iPageStartAtCharPos.Append(iCurStartAtTextPos);
+		if (iPageStartAtCharPos.Append(iCurStartAtTextPos) != KErrNone)
+			return;		// Out of memory - try again with the next draw
 		iCurPage = iPageStartAtCharPos.Count();
 		iCurStartAtTextPos = iCurEndAtTextPos;
 	}
 
     aBmpGc->UseFont(iFontUsed); 
 	aBmpGc->SetPenColor(KTextColor);
-	TInt i;
-	TInt copyStart = iCurStartAtTextPos;
 	TPtrC tempText;
 	TInt curLine;
 
 
 	if (iDisplayNewPage)
 	{
-		// We'll display a new page - do line breaking stuff.
-		// Reset the cache-arrays
-		iCurLinesStart.Close();
-		iCurLinesLength.Close();
-
-		TPtrC analyzeSeg;
-		RArray<TInt> possibleDividePos;
-		RArray<TInt> removeChars;
-
-		iCurEndAtTextPos = -1;
-
-		for (curLine = 0; curLine < iNumLines; curLine++)
+		TRAPD(err, CalculateLinesL());
+		if (err != KErrNone)
 		{
-			TInt copyLength = MAX_CHARS_PER_LINE;
-			if ((copyStart + copyLength) > iTextLength)
-				copyLength = iTextLength - copyStart;
-
-			tempText.Set(iTextCache->Mid(copyStart, copyLength));
-
-			// Get the places of all spaces and "-" in the text where it could possibly be divided
-			possibleDividePos.Close();
-			removeChars.Close();
-
-			TBool removeReturn = EFalse;
-			for (i=0; i<copyLength; i++)
-			{
-				analyzeSeg.Set(tempText.Mid(i,1));
-				if (analyzeSeg.Compare(KCharReturn) == 0)
-				{
-					removeReturn = ETrue;
-				}
-				else if (analyzeSeg.Compare(KCharNewline) == 0)
-				{
-					if (removeReturn)
-					{
-						possibleDividePos.Append(i-1);
-						removeChars.Append(2);
-					}
-					else
-					{
-						possibleDividePos.Append(i);
-						removeChars.Append(1);
-					}
-					break;
-				}
-				else if (analyzeSeg.Compare(KCharSpace) == 0)
-				{
-					possibleDividePos.Append(i);
-					removeChars.Append(1);
-				}
-				else if (analyzeSeg.Compare(KCharHyphen) == 0)
-				{
-					possibleDividePos.Append(i+1);
-					removeChars.Append(0);
-				}
-			}
-			if (copyLength < MAX_CHARS_PER_LINE)
-			{
-				// We're at the end of the text. Also add the end of the text.
-				possibleDividePos.Append(copyLength);
-				removeChars.Append(0);
-
-			}
-			TInt prevLineLength = 0;
-			TInt curLineLength = 0;
-			TInt divideAtCharAtArrayPos = -1;
-			for (i=0; i<possibleDividePos.Count(); i++)
-			{
-				analyzeSeg.Set(tempText.Mid(0, possibleDividePos[i]));
-				curLineLength = iFontUsed->TextWidthInPixels(analyzeSeg);
-				if (prevLineLength < iSize.iWidth && curLineLength >= iSize.iWidth)
-				{
-					divideAtCharAtArrayPos = i - 1;
-					break;
-				}
-				prevLineLength = curLineLength;
-			}
-
-			if (divideAtCharAtArrayPos == -1 && copyLength < MAX_CHARS_PER_LINE)
-			{
-				// The text is too short for this line and the rest of the
-				// text fits into the line, it doesn't need to be divided.
-				possibleDividePos.Append(copyLength);
-				removeChars.Append(0);
-				divideAtCharAtArrayPos = possibleDividePos.Count() - 1;
-			}
-
-			if (divideAtCharAtArrayPos == -1)
-				divideAtCharAtArrayPos = possibleDividePos.Count() - 1;
-
-			if (divideAtCharAtArrayPos > -1)
-			{
-				iCurLinesStart.Append(copyStart);
-				iCurLinesLength.Append(possibleDividePos[divideAtCharAtArrayPos]);
-				//analyzeSeg.Set(tempText.Mid(0, dividePos[divideAtCharAtArrayPos]));
-				copyStart += possibleDividePos[divideAtCharAtArrayPos];
-				copyStart += removeChars[divideAtCharAtArrayPos];
-				//TPoint curTextPos(iTopLeft.iX, iTopLeft.iY + curLine * iTextYOffset + iFontHeight);
-				//aBmpGc->DrawText(analyzeSeg, curTextPos);
-			}
-
-			if (copyStart >= iTextLength)
-			{
-				copyStart = iTextLength;
-				break;
-			}
-
-			if (iScrollType == ELine && curLine == 0)
-				iCurEndAtTextPos = copyStart;
-			else if (iScrollType == EPage1 && curLine == (iNumLines - 2))
-				iCurEndAtTextPos = copyStart;
+			// Out of memory - don't display incomplete text, try again with the next draw
+			iCurLinesStart.Close();
+			iCurLinesLength.Close();
+			aBmpGc->DiscardFont();
+			return;
 		}
-
-		if (iCurEndAtTextPos == -1)
-			iCurEndAtTextPos = copyStart;
-
-		iDisplayEndAtTextPos = copyStart;
-
-		possibleDividePos.Close();
-		removeChars.Close();
-
-		// Next time, use the cached linebreak positions
-		iDisplayNewPage = EFalse;
 	}
 	
 	for (curLine = 0; curLine < iCurLinesStart.Count(); curLine++)
@@ -289,7 +308,9 @@ TBool CTextBox::IsScrollUpPossible()
 //------------------------------------------------------------------------------
 void CTextBox::ScrollDown()
 {
-	if (IsScrollDownPossible())
+	// Where the next page starts is only known after the current page has been
+	// drawn. Ignore the event if this has not happened yet.
+	if (!iDisplayNewPage && IsScrollDownPossible())
 	{
 		// If we've not been at the new page yet, save the previous page
 		// in the next Draw-event
@@ -325,8 +346,10 @@ void CTextBox::ScrollToStart()
 {
 	if (iCurPage != 0)
 	{
+		// The first page always starts at the beginning of the text. Its position is not
+		// in the array yet if the text has been scrolled for the first time but not redrawn.
 		iCurPage = 0;
-		iCurStartAtTextPos = iPageStartAtCharPos[iCurPage];
+		iCurStartAtTextPos = 0;
 		iCurEndAtTextPos = iTextLength;		// Just to make sure, will be corrected with the next draw
 		iDisplayNewPage = ETrue;
 	}

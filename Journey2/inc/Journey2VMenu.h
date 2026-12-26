@@ -82,6 +82,9 @@ class CJourney2VMenu : public CAknView
         */
         void DoDeactivate();
 
+    private: // Own functions
+        void CreateContainerL();
+
     private: // Data
         /**
         * Pointer to the container of this view.

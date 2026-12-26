@@ -33,7 +33,7 @@ CARoom::~CARoom()
 //------------------------------------------------------------------------------
 void CARoom::AddRoomStateL(CARoomState* CARoomState)
 {
-	User::LeaveIfError(iRoomStates.Append(CARoomState));
+	NJourney2Functions::AppendOwnedL(iRoomStates, CARoomState);
 	if (iCurRoomStateNum < 0)
 		iCurRoomStateNum = 0;
 }
@@ -111,7 +111,7 @@ void CARoom::IncRoomState(void)
 //------------------------------------------------------------------------------
 void CARoom::AddObjectL(CAObj* aNewObject)
 {
-	iObjects.Append(aNewObject);
+	NJourney2Functions::AppendOwnedL(iObjects, aNewObject);
 }
 
 //------------------------------------------------------------------------------
@@ -189,6 +189,8 @@ void CARoom::InternalizeL(RReadStream& aStream)
     iCurRoomStateNum = aStream.ReadInt32L();
 	
 	NJourney2Functions::ReadFileToArrayL<RPointerArray<CARoomState>, CARoomState>(aStream, iRoomStates);
+	if (iCurRoomStateNum < -1 || iCurRoomStateNum >= iRoomStates.Count())
+		User::Leave(KErrCorrupt);
 	NJourney2Functions::ReadFileToArrayL<RPointerArray<CAObj>, CAObj>(aStream, iObjects);
 }
 

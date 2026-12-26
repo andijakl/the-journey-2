@@ -83,6 +83,14 @@ void CJourney2Location::ConstructL()
 	iUseCellId = 1;
 #endif
 
+	ResetL();
+}
+
+//------------------------------------------------------------------------------
+void CJourney2Location::ResetL()
+{
+	iNextRoomActivated = ETrue;
+	iJustStartedGame = ETrue;
 	iNumAssignedRooms = 0;
 	iFoundNewRoomAtTime.UniversalTime();
 	iPrevRoomChangeAtTime.UniversalTime();
@@ -96,6 +104,7 @@ void CJourney2Location::ConstructL()
 
 	
 	iRoomIdOfLastCheck = NO_ROOM;
+	iRoomCellInfos.Close();
 	for (TInt i=0; i<NUM_ROOMS; i++)
 	{
 		User::LeaveIfError(iRoomCellInfos.Append(TRoomCellInfo(i, CELLID_NOT_ASSIGNED, CELLID_NOT_ASSIGNED, CELLID_NOT_ASSIGNED)));
@@ -150,15 +159,12 @@ TInt CJourney2Location::DoLocationCheckL()
 				TTimeIntervalSeconds secondsSinceLastRoomChange;
 				err = curTime.SecondsFrom(iPrevRoomChangeAtTime, secondsSinceLastRoomChange);
 				if (err != KErrNone)
-					secondsSinceLastNewRoom = MIN_STAY_TIME + 1;
+					secondsSinceLastRoomChange = MIN_STAY_TIME + 1;
 
-				if (secondsSinceLastNewRoom.Int() > MIN_STAY_TIME)
-				{
-					// The last room change happened long enough ago.
-					// -> reset the last room change time and allow the change.
-					iPrevRoomChangeAtTime.UniversalTime();
-				}
-				else
+				// If the last room change happened long enough ago, allow the change.
+				// The time is only reset when the room is really changed. Resetting it
+				// here would block the following checks, but several are needed in a row.
+				if (secondsSinceLastRoomChange.Int() <= MIN_STAY_TIME)
 				{
 					allowNewRoom = EFalse;
 					returnRoomId = iRoomIdOfLastCheck;
@@ -275,6 +281,7 @@ TInt CJourney2Location::DoLocationCheckL()
 							returnRoomId = roomId;
 							// Save this room id as the next check's previous room id
 							iRoomIdOfLastCheck = roomId;
+							iPrevRoomChangeAtTime.UniversalTime();
 						}
 						else
 						{
@@ -283,13 +290,14 @@ TInt CJourney2Location::DoLocationCheckL()
 							{
 								// Here we've got a new cell ID, do not want to save it as an alternate
 								// ID. Therefore we've got a new room!
-								if (iNumAssignedRooms <= NUM_ROOMS)
+								if (iNumAssignedRooms < NUM_ROOMS)
 								{
 									// Only if not all rooms are already defined
 									iRoomCellInfos[iNumAssignedRooms].iRoomId = iNumAssignedRooms + 1;
 									iRoomCellInfos[iNumAssignedRooms].iCellId = curCellId;
 									iNumAssignedRooms ++;
 									iFoundNewRoomAtTime.UniversalTime();
+									iPrevRoomChangeAtTime.UniversalTime();
 									iRoomIdOfLastCheck = iNumAssignedRooms;
 									returnRoomId = iNumAssignedRooms;
 								}
@@ -389,6 +397,10 @@ TUint CJourney2Location::GetCellIdL( void )
         iPhone.GetCurrentNetwork(tempStatus, networkInfoPckg, locationArea);
         User::WaitForRequest(tempStatus);
 
+        // The location area is only valid if the request was successful
+        if (tempStatus.Int() != KErrNone)
+            return CELLID_NOT_ASSIGNED;
+
         //iLocationAreaCode = locationArea.iLocationAreaCode;
         cellId = locationArea.iCellId;
         
@@ -398,11 +410,10 @@ TUint CJourney2Location::GetCellIdL( void )
         // S60
         MBasicGsmPhoneNetwork::TCurrentNetworkInfo ni;
         TInt ret = iPhone.GetCurrentNetworkInfo( ni );
+        // No network at the moment. Keep the connection open to be able to
+        // find the location again as soon as the phone is back in the network.
         if ( ret != KErrNone )
-        {
-            CloseTelServer();
-            User::Leave( ret );
-        }
+            return CELLID_NOT_ASSIGNED;
         cellId = ni.iCellId;
 #endif
         /*_LIT(message,"ID: %u");
@@ -426,6 +437,7 @@ void CJourney2Location::OpenTelServerL( void )
         User::LeaveIfError( iTelServer.Connect() );
 
 #ifdef __UIQ__
+        CleanupClosePushL(iTelServer); // PUSH
         CCommsDatabase* const db = CCommsDatabase::NewL(EDatabaseTypeUnspecified);
         CleanupStack::PushL(db); // PUSH
         TUint32 modemId = 0;
@@ -436,8 +448,8 @@ void CJourney2Location::OpenTelServerL( void )
         User::LeaveIfError(err);
         //TFileName tsyName;
         view->ReadTextL(TPtrC(MODEM_TSY_NAME), iTsyName);
-        User::LeaveIfError(iTelServer.LoadPhoneModule(iTsyName));
         CleanupStack::PopAndDestroy(2, db); // view & db
+        CleanupStack::Pop(); // iTelServer
 #endif
         
         // Load the profile of the phone
@@ -526,7 +538,11 @@ void CJourney2Location::InternalizeL(RReadStream& aStream)
 {
 	// Start loading the settings
     iNumAssignedRooms = aStream.ReadInt32L();
-    iFoundNewRoomAtTime = TInt64(aStream.ReadUint32L(), aStream.ReadUint32L());
+    // Read the two parts one after the other, as the order in which
+    // function arguments are evaluated is not defined.
+    TUint32 timeLow = aStream.ReadUint32L();
+    TUint32 timeHigh = aStream.ReadUint32L();
+    iFoundNewRoomAtTime = TInt64(timeHigh, timeLow);
     iRoomIdOfLastCheck = aStream.ReadInt32L();
     iNextRoomActivated = (aStream.ReadInt32L() == 1);
 
@@ -538,8 +554,13 @@ void CJourney2Location::InternalizeL(RReadStream& aStream)
     {
 		TRoomCellInfo curCellInfo;
 		aStream >> curCellInfo;
-        iRoomCellInfos.Append(curCellInfo);
+        User::LeaveIfError(iRoomCellInfos.Append(curCellInfo));
     }
+
+	// These values are used as array indices
+	if (count < NUM_ROOMS || iNumAssignedRooms < 0 || iNumAssignedRooms > NUM_ROOMS ||
+		(iRoomIdOfLastCheck != NO_ROOM && (iRoomIdOfLastCheck < 1 || iRoomIdOfLastCheck > NUM_ROOMS)))
+		User::Leave(KErrCorrupt);
 
 	// When loading a new game, the new room should be valid immediately
 	iNumSuccessiveRoomChangeApplications = MIN_ROOM_CHANGE_SUCCESSION;

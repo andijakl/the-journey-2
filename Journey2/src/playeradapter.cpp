@@ -134,7 +134,8 @@ void CPlayerAdapter::MapcInitComplete(TInt aError, const TTimeIntervalMicroSecon
 {
     iState = aError ? ENotReady : EReadyToPlay;
     /* set an initial volume */
-    SetVolume(iMdaAudioPlayerUtility->MaxVolume() / iVolumeFraction);
+	if (iState == EReadyToPlay && iMdaAudioPlayerUtility && iVolumeFraction > 0)
+		SetVolume(iMdaAudioPlayerUtility->MaxVolume() / iVolumeFraction);
 	if (iWantToPlay && iState == EReadyToPlay)
 	{
 		// We can't leave here.

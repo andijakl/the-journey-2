@@ -147,6 +147,16 @@ private:
     void LoadGameProgressL();
 
     /**
+    * Write the game progress to the specified file.
+    */
+    void WriteGameProgressL(const TDesC& aFileName);
+
+    /**
+    * Remove everything that was loaded, to be able to start a new game.
+    */
+    void ResetGameProgressL();
+
+    /**
     * Start the timer when waiting for the user to return to an area or when
     * searching for a new area.
     */

@@ -104,19 +104,32 @@ void CJourney2VMenu::DoActivateL(
 	//__UHEAP_MARK;
     if (!iContainer)
     {
-		CJourney2AppUi *appUi = (CJourney2AppUi *)AppUi();
-        iContainer = new (ELeave) CJourney2CMenu(*this, *(appUi->iSharedData));;
-        iContainer->SetMopParent(this);
-#ifndef __UIQ__
-		Cba()->MakeVisible(EFalse);
-#else
-		Cba()->MakeVisible(ETrue);
-
-#endif
-        iContainer->ConstructL( ClientRect() );
-        AppUi()->AddToStackL( *this, iContainer );
+		TRAPD(err, CreateContainerL());
+		if (err != KErrNone)
+		{
+			// Do not keep a container that is only partly constructed
+			delete iContainer;
+			iContainer = NULL;
+			User::Leave(err);
+		}
     } 
 	//__UHEAP_MARKEND;
+}
+
+// ---------------------------------------------------------
+void CJourney2VMenu::CreateContainerL()
+{
+	CJourney2AppUi *appUi = (CJourney2AppUi *)AppUi();
+    iContainer = new (ELeave) CJourney2CMenu(*this, *(appUi->iSharedData));
+    iContainer->SetMopParent(this);
+#ifndef __UIQ__
+	Cba()->MakeVisible(EFalse);
+#else
+	Cba()->MakeVisible(ETrue);
+
+#endif
+    iContainer->ConstructL( ClientRect() );
+    AppUi()->AddToStackL( *this, iContainer );
 }
 
 // ---------------------------------------------------------

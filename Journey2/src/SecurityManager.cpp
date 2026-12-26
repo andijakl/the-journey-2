@@ -64,11 +64,12 @@ void CSecurityManager::ConstructL()
 
 	    // Make sure our TSY is loaded
 	    User::LeaveIfError(telServer.LoadPhoneModule(tsyName));
-	    iImeiNumberDes = (GetImeiNumberL(telServer, 0)).AllocL();
+	    TRAPD(err, iImeiNumberDes = GetImeiNumberL(telServer, 0));
 	    
 	    // Cleanup
 	    telServer.UnloadPhoneModule(tsyName);
 	    CleanupStack::PopAndDestroy(); // telServer
+	    User::LeaveIfError(err);
     #endif
 #endif
 }
@@ -92,6 +93,10 @@ TBool CSecurityManager::DoCheck1(TUint activationCode)
 	TInt i;
 	TUint sum = 0;
 	TInt imeiLength = iImeiNumberDes->Length();
+	// Not a valid number
+	if (imeiLength < 5)
+		return EFalse;
+
 	for (i=0; i < 5; i++)
 	{
 		if (i != 2)
@@ -120,6 +125,10 @@ TBool CSecurityManager::DoCheck2(TUint activationCode)
 	TInt imeiLength = iImeiNumberDes->Length();
 	TUint sum = 0;
 	TInt i;
+
+	// Not a valid number
+	if (imeiLength < 5)
+		return EFalse;
     
 	for (i=0; i < 5; i++)
 	{
@@ -174,7 +183,7 @@ void CSecurityManager::GetImeiNumber(TDes& aImei)
 } 
 #else
 //------------------------------------------------------------------------------
-const TDesC& CSecurityManager::GetImeiNumberL(RTelServer& aTelServer, TInt aPhoneId)
+HBufC* CSecurityManager::GetImeiNumberL(RTelServer& aTelServer, TInt aPhoneId)
 {
 	// Get the phone name
 	RTelServer::TPhoneInfo phoneInfo;
@@ -192,7 +201,7 @@ const TDesC& CSecurityManager::GetImeiNumberL(RTelServer& aTelServer, TInt aPhon
 	// Close the Phone handle, no longer needed
 	CleanupStack::PopAndDestroy(); // phone
 
-	// Return the retrieved IMEI Number
-	return (id.iSerialNumber);
+	// Return a copy of the retrieved IMEI Number, as id only exists in this function
+	return id.iSerialNumber.AllocL();
 }
 #endif

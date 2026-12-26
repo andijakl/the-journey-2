@@ -64,7 +64,7 @@ CAObjInventoryState::~CAObjInventoryState()
 //------------------------------------------------------------------------------
 void CAObjInventoryState::AddUseActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iObjectStateUseActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iObjectStateUseActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------
@@ -92,7 +92,7 @@ TAAction* CAObjInventoryState::GetUseAction(TInt aNum)
 //------------------------------------------------------------------------------
 void CAObjInventoryState::AddUseWithActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iObjectStateUseWithActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iObjectStateUseWithActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------
@@ -123,7 +123,7 @@ void CAObjInventoryState::Finalize()
 //------------------------------------------------------------------------------
 void CAObjInventoryState::AddUseWithInfoL(TInt aTargetObjId, TInt aUseWithTextResId, TBool aStartActions)
 {
-	User::LeaveIfError(iUseWithInfo.Append(new (ELeave) TUseWithInfo(aTargetObjId, aUseWithTextResId, aStartActions)));
+	NJourney2Functions::AppendOwnedL(iUseWithInfo, new (ELeave) TUseWithInfo(aTargetObjId, aUseWithTextResId, aStartActions));
 }
 
 //------------------------------------------------------------------------------

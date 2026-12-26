@@ -39,7 +39,7 @@ private:    // Own private functions
 #ifdef __UIQ__
     void GetImeiNumber(TDes& aImei);
 #else
-	const TDesC& GetImeiNumberL(RTelServer& aTelServer, TInt aPhoneId);
+	HBufC* GetImeiNumberL(RTelServer& aTelServer, TInt aPhoneId);
 #endif
 
 public:     // Public data

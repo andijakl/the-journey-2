@@ -29,7 +29,7 @@ CARoomState::~CARoomState()
 //------------------------------------------------------------------------------
 void CARoomState::AddEnterActionL(eActionTarget aTargetType, TInt aTargetId, eActionType aActionType, TInt aChangeTo)
 {
-	User::LeaveIfError(iRoomStateEnterActions.Append(new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo)));
+	NJourney2Functions::AppendOwnedL(iRoomStateEnterActions, new (ELeave) TAAction(aTargetType, aTargetId, aActionType, aChangeTo));
 }
 
 //------------------------------------------------------------------------------

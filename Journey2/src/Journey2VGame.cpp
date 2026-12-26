@@ -29,12 +29,13 @@ void CJourney2VGame::ConstructL()
 	
 	// Connect to sys agent to be able to get telephone call state
 	iAgent = new (ELeave) RSystemAgent;
-    /*TInt error = */
-	iAgent->Connect();
-    /*if (error != KErrNone)
+    TInt error = iAgent->Connect();
+    if (error != KErrNone)
     {
-        CEikonEnv::InfoWinL(_L("No connection to server"), _L(""));
-    }*/
+		// The game also works without knowing the call state
+		delete iAgent;
+		iAgent = NULL;
+    }
 }
 
 // ---------------------------------------------------------
@@ -97,14 +98,14 @@ void CJourney2VGame::HandleCommandL(TInt aCommand)
             }*/
         case EJourney2CmdReturnToMenu:
             {
-            iContainer->iEngine->SaveGameProgressL();
+            SaveBeforeClosing();
 		    AppUi()->HandleCommandL(EJourney2CmdReturnToMenu);
             break;
             }
 		case EEikCmdExit:
         case EJourney2CmdExit:
             {
-            iContainer->iEngine->SaveGameProgressL();
+            SaveBeforeClosing();
 			AppUi()->HandleCommandL(EEikCmdExit);
             break;
             }
@@ -115,6 +116,18 @@ void CJourney2VGame::HandleCommandL(TInt aCommand)
             }
         }
     }
+
+//------------------------------------------------------------------------------
+// Save the game, but do not prevent the user from leaving it if that's not possible
+void CJourney2VGame::SaveBeforeClosing()
+{
+	if (iContainer && iContainer->iEngine)
+	{
+		TRAPD(error, iContainer->iEngine->SaveGameProgressL());
+		if (error != KErrNone)
+			CEikonEnv::Static()->HandleError(error);	// Tell the user, e.g. disk full
+	}
+}
 
 // ---------------------------------------------------------
 // CJourney2VGame::HandleClientRectChange()
@@ -135,7 +148,8 @@ void CJourney2VGame::HandleForegroundEventL(TBool aForeground)
     /*TApaTask task(iEikonEnv->WsSession());
     task.SetWgId(CEikonEnv::Static()->RootWin().Identifier());*/
 
-    if (aForeground)
+    // The container does not exist if activating the view failed
+    if (aForeground && iContainer)
     {
         if (!iContainer->iForeGround)
         {
@@ -145,7 +159,7 @@ void CJourney2VGame::HandleForegroundEventL(TBool aForeground)
 
     //    task.BringToForeground();
     }
-    else
+    else if (iContainer)
     {
         iContainer->iForeGround = EFalse;
         iContainer->SetRect(ClientRect());
@@ -159,7 +173,7 @@ void CJourney2VGame::HandleForegroundEventL(TBool aForeground)
 	if (aForeground) // gained focus
 	{
         StopTimer();
-		if (iContainer->iEngine)
+		if (iContainer && iContainer->iEngine)
 			iContainer->iEngine->iCallInProgress = EFalse;
 	}
     else // lost focus
@@ -189,7 +203,8 @@ void CJourney2VGame::HandleForegroundEventL(TBool aForeground)
 				case ESACallVoice:
 					{
 						// Tell the engine not to play any sounds
-						if (iContainer->iEngine)
+						// The shared data is already deleted if this is called when quitting.
+						if (iContainer && iContainer->iEngine && ((CJourney2AppUi *)AppUi())->iSharedData)
 						{
 							// Save progress here, where we can be sure that it's going to work.
 							TRAPD(err, iContainer->iEngine->SaveGameProgressL());
@@ -245,7 +260,9 @@ void CJourney2VGame::NextTick( void )
 {
     if (!CheckCall())
     {
-        StopTimer();
+        // Only stop the timer. It must not be deleted here, as this function is
+        // called by the timer itself.
+        iPeriodic->Cancel();
 
         RWindowGroup *pWG = &CCoeEnv::Static()->RootWin();
         pWG->SetOrdinalPosition(0);            
@@ -255,6 +272,9 @@ void CJourney2VGame::NextTick( void )
 //------------------------------------------------------------------------------
 TBool CJourney2VGame::CheckCall( void )
 {
+    if (!iAgent)
+        return EFalse;
+
     const TUid uID = KUidCurrentCall;
     TInt state = iAgent->GetState(uID);
 
@@ -284,21 +304,45 @@ void CJourney2VGame::DoActivateL(
 	//__UHEAP_MARK;
     if (!iContainer)
     {
-		CJourney2AppUi *appUi = (CJourney2AppUi *)AppUi();
-        iContainer = new (ELeave) CJourney2CGame(*this, *(appUi->iSharedData));
-        iContainer->SetMopParent(this);
-#ifndef __UIQ__
-		Cba()->MakeVisible(EFalse);
-#endif
-        iContainer->ConstructL( ClientRect() );
-        AppUi()->AddToStackL( *this, iContainer );
-
-        if (aCustomMessageId.iUid == 0)
-            iContainer->iEngine->StartNewGameL();
-        else
-            iContainer->iEngine->ContinueGameL();
+		TRAPD(err, CreateContainerL(aCustomMessageId.iUid == 0));
+		if (err != KErrNone)
+		{
+			// Do not keep a container that is only partly constructed
+			delete iContainer;
+			iContainer = NULL;
+			User::Leave(err);
+		}
     }
 	//__UHEAP_MARKEND;
+}
+
+// ---------------------------------------------------------
+void CJourney2VGame::CreateContainerL(TBool aStartNewGame)
+{
+	CJourney2AppUi *appUi = (CJourney2AppUi *)AppUi();
+    iContainer = new (ELeave) CJourney2CGame(*this, *(appUi->iSharedData));
+    iContainer->SetMopParent(this);
+#ifndef __UIQ__
+	Cba()->MakeVisible(EFalse);
+#endif
+    iContainer->ConstructL( ClientRect() );
+    AppUi()->AddToStackL( *this, iContainer );
+
+	TInt err;
+    if (aStartNewGame)
+	{
+		TRAP(err, iContainer->iEngine->StartNewGameL());
+	}
+    else
+	{
+		TRAP(err, iContainer->iEngine->ContinueGameL());
+	}
+
+	if (err != KErrNone)
+	{
+        AppUi()->RemoveFromViewStack( *this, iContainer );
+		User::Leave(err);
+	}
 }
 
 // ---------------------------------------------------------

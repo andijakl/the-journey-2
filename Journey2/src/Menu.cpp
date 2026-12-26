@@ -1,4 +1,5 @@
 #include "Menu.h"
+#include "Journey2Functions.h"
 
 
 //------------------------------------------------------------------------------
@@ -75,13 +76,14 @@ CMenu::~CMenu()
 //------------------------------------------------------------------------------
 void CMenu::AddSubmenuL(CMenu* aSubmenu)
 {
-	User::LeaveIfError(iSubmenus.Append(aSubmenu));
+	NJourney2Functions::AppendOwnedL(iSubmenus, aSubmenu);
 }
 
 //------------------------------------------------------------------------------
 void CMenu::AddItemL(TInt aItemTextResId, TInt aCommandId, TInt aSubmenuId, TBool aVisible)
 {
-	User::LeaveIfError(iMenuItems.Append(new (ELeave) TMenuItemInfo(aItemTextResId, aCommandId, aSubmenuId, aVisible)));
+	TMenuItemInfo* newItem = new (ELeave) TMenuItemInfo(aItemTextResId, aCommandId, aSubmenuId, aVisible);
+	NJourney2Functions::AppendOwnedL(iMenuItems, newItem);
 }
 
 //------------------------------------------------------------------------------
@@ -149,8 +151,6 @@ void CMenu::ResetSubmenus()
 //------------------------------------------------------------------------------
 void CMenu::CalculateSize()
 {
-	iCalculatedSize = ETrue;
-
 	iMenuItems.Compress();
 	iSubmenus.Compress();
 	iSubtextLineEndPos.Compress();
@@ -228,6 +228,10 @@ void CMenu::CalculateSize()
 
 	// Check if the selected item is valid
 	CheckItemSelection();
+
+	// Set this at the end, so that the size gets calculated again if
+	// loading one of the texts failed.
+	iCalculatedSize = ETrue;
 }
 
 //------------------------------------------------------------------------------
@@ -285,7 +289,7 @@ TInt CMenu::AnalyzeSubText()
 		if (addLineBreakPos)
 		{
 			// ... Cache position
-			iSubtextLineEndPos.Append(i);
+			User::LeaveIfError(iSubtextLineEndPos.Append(i));
 			// Get width of this line
 			TPtrC tempText(textRes->Mid(prevStartPos, i - prevStartPos));
 			TInt curFontWidth = iFontUsed->TextWidthInPixels(tempText);
@@ -299,7 +303,7 @@ TInt CMenu::AnalyzeSubText()
 	{
 		// Only one line -> Maximum font width = Width of whole text
 		maxFontWidth = iFontUsed->TextWidthInPixels(*textRes);
-		iSubtextLineEndPos.Append(textLength);
+		User::LeaveIfError(iSubtextLineEndPos.Append(textLength));
 	}
 	
 	CleanupStack::PopAndDestroy(textRes);
@@ -367,6 +371,8 @@ TInt CMenu::HandleOk()
 		// No submenu is open, so check if the selected item has a submenu
 		// which we should open
 		TMenuItemInfo* curSelectedItem = GetSelectedItem();
+		if (!curSelectedItem)
+			return NO_OBJ;
 		if (curSelectedItem->iSubmenuId != NO_OBJ)
 		{
 			// This item has a submenu attached
@@ -489,7 +495,7 @@ void CMenu::CheckItemSelection()
 TInt CMenu::GetMySelectedItemId()
 {
 	TMenuItemInfo* curSelectedItem = GetSelectedItem();
-	return curSelectedItem->iCommandId;
+	return (curSelectedItem) ? curSelectedItem->iCommandId : NO_OBJ;
 }
 
 //------------------------------------------------------------------------------
@@ -753,27 +759,34 @@ void CMenu::DarkenArea(CFbsBitmap* aBmp, TInt aStartX, TInt aStartY, TInt aWidth
     TSize bitmapSize = aBmp->SizeInPixels();
 
 	// The memory address of the upper left pixel
-    TUint16* bitmapData = (TUint16*)aBmp->DataAddress();
-
-	// Add the start offset to go directly to the point
-	bitmapData += (aStartY * bitmapSize.iWidth + aStartX);
-
-	// How much to add for a newline (adding bitmapSize.iWidth would go
-	// down a whole line, positioning the pointer at the same x-position at the
-	// right hand side of the rectangle, just one line farther down. When we 
-	// subtract the width of the rectangle, we get to the left (start)-side of the rectangle.
-	TInt newLineOffset = (bitmapSize.iWidth - aWidth);
+    TUint16* bitmapStart = (TUint16*)aBmp->DataAddress();
 
     for (TInt y = 0; y < aHeight; y++)
     {
-		// Round borders - in the first and last line, draw two pixels less
+		// Do not write outside of the bitmap if the area is too high
+		TInt curY = aStartY + y;
+		if (curY < 0 || curY >= bitmapSize.iHeight)
+			continue;
+
+		TInt startX = aStartX;
+		TInt endX = aStartX + aWidth;
+
+		// Round borders - in the first and last line, do not darken both border pixels
 		if (y == 0 || y == aHeight - 1)
 		{
-			aWidth -= 2;	// Do not darken both border pixels
-			bitmapData ++;	// Jump over first left pixel
+			startX ++;
+			endX --;
 		}
 
-        for (TInt x = 0; x < aWidth; x++)
+		// The same for the width
+		if (startX < 0)
+			startX = 0;
+		if (endX > bitmapSize.iWidth)
+			endX = bitmapSize.iWidth;
+
+		TUint16* bitmapData = bitmapStart + (curY * bitmapSize.iWidth + startX);
+
+        for (TInt x = startX; x < endX; x++)
         {
 			// Mask the bitmap so that the leftmost bit of every RGB-color gets set to 0.
 			// Then shift the whole word by one, in short making all RGB-values half.
@@ -785,22 +798,9 @@ void CMenu::DarkenArea(CFbsBitmap* aBmp, TInt aStartX, TInt aStartY, TInt aWidth
             //*bitmapData = ( *bitmapData & 0x0EEE) >> 1;
             //*bitmapData = ( *bitmapData & 0xF7DE) >> 1;
             *bitmapData = ( *bitmapData & mask) >> 1;
-			// Go to the next two pixels
+			// Go to the next pixel
             bitmapData ++;
         }
-		
-		// Round borders - in the first and last line, draw two pixels less
-		// This here is only necessary after top line as we do not continue drawing
-		// at the bottom.
-		if (y == 0)
-		{
-			// For the next line, use normal width again
-			aWidth += 2;
-			bitmapData ++;	// Correct left out top right pixel
-		}
-
-		// Go one line down
-		bitmapData += newLineOffset;
     }
     bmpUtil.End();
 }

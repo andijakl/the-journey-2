@@ -251,7 +251,7 @@ TBool CJourney2AppUi::ReadIniFile(TUid iInfo, void *ptr, TUint &size)
 {
 	TBool result = EFalse;
 	RFs fs;
-	fs.Connect();
+	User::LeaveIfError(fs.Connect());
 	CleanupClosePushL( fs );
 	RDictionaryReadStream rdsIniFile;
 	CDictionaryStore *cdIniFile = Application()->OpenIniFileLC(fs);
@@ -269,7 +269,7 @@ TBool CJourney2AppUi::ReadIniFile(TUid iInfo, void *ptr, TUint &size)
 void CJourney2AppUi::WriteIniFile(TUid iInfo, void *ptr, TUint size)
 { 
 	RFs fs;
-	fs.Connect();
+	User::LeaveIfError(fs.Connect());
 	CleanupClosePushL( fs );
 	RDictionaryWriteStream rdsIniFile;
 	CDictionaryStore *cdIniFile = Application()->OpenIniFileLC(fs);
