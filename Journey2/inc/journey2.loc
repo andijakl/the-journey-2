@@ -1,0 +1,23 @@
+/*
+* ============================================================================
+*  Name     : journey2.loc
+*  Part of  : Journey
+*  Created  : 04.05.2004 by Andreas Jakl
+*  Description:
+*     This is a localisation file for Journey
+*     A .loc file is the one and only place where the logical strings
+*     to be localised are defined. 
+*  -------------------------------------------------------------------
+*  Version  : 1.00
+*  Copyright: Schlabo Systems 2004
+* ============================================================================
+*/
+
+#if defined(LANGUAGE_01)
+#include "Journey2.l01"
+#elif defined(LANGUAGE_03)
+#include "Journey2.l03"
+#else
+/* Default to UK English */
+#include "Journey2.l01"
+#endif

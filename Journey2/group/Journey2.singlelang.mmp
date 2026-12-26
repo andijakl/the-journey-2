@@ -1,0 +1,114 @@
+/*
+* ============================================================================
+*  Name     : Journey2.mmp
+*  Part of  : Journey2
+*  Created  : 04.05.2004 by Andreas Jakl
+*  Description:
+*     This is the project specification file for Journey.
+*  Version  : 1.00
+*  Copyright: Schlabo Systems 2004
+* ============================================================================
+*/
+
+TARGET  Journey2.app
+TARGETTYPE  app
+UID  0x100039CE 0x1020229E 
+TARGETPATH \system\apps\Journey2
+
+LANG     SC
+//LANG     01 03
+
+SOURCEPATH ..\src
+SOURCE  Journey2App.cpp 
+SOURCE  Journey2AppUi.cpp
+SOURCE  Journey2Document.cpp
+SOURCE  Journey2CMenu.cpp
+SOURCE  Journey2VMenu.cpp
+SOURCE  Journey2VGame.cpp
+SOURCE  Journey2CGame.cpp
+
+// Direct game-relevant extensions
+SOURCE  Journey2Functions.cpp
+SOURCE  Journey2Engine.cpp
+SOURCE  Journey2Location.cpp
+SOURCE  Journey2Story.cpp
+
+// Common utility functions
+SOURCE  TextBox.cpp
+SOURCE  Menu.cpp
+SOURCE  bitmapmethods.cpp
+SOURCE  PngLoader.cpp
+SOURCE  playerAdapter.cpp
+SOURCE  soundManager.cpp
+SOURCE  SecurityManager.cpp
+SOURCE	DbEngine.cpp
+
+// Adventure Engine
+SOURCE .\AdventureEngine\AWorld.cpp
+SOURCE .\AdventureEngine\ACutscene.cpp
+SOURCE .\AdventureEngine\ARoom.cpp
+SOURCE .\AdventureEngine\ARoomState.cpp
+SOURCE .\AdventureEngine\AAction.cpp
+SOURCE .\AdventureEngine\AObj.cpp
+SOURCE .\AdventureEngine\AObjState.cpp
+SOURCE .\AdventureEngine\AObjTakeableState.cpp
+SOURCE .\AdventureEngine\AObjUseableState.cpp
+SOURCE .\AdventureEngine\AObjPersonState.cpp
+SOURCE .\AdventureEngine\AObjInventoryState.cpp
+SOURCE .\AdventureEngine\AInventory.cpp
+SOURCE .\AdventureEngine\AIcons.cpp
+
+
+RESOURCE ..\data\Journey2.rss
+RESOURCE ..\data\Journey2_caption.rss
+
+USERINCLUDE . ..\inc ..\inc\AdventureEngine
+
+SYSTEMINCLUDE   . \epoc32\include
+
+LIBRARY euser.lib apparc.lib cone.lib eikcore.lib avkon.lib
+//LIBRARY eikcoctl.lib 
+
+LIBRARY	estor.lib			// For writing to and reading from files
+LIBRARY	efsrv.lib 
+LIBRARY	etel.lib			// Telephony server - getting cell id + imei
+LIBRARY	gsmbas.lib			// Getting cell id + imei
+LIBRARY	commdb.lib			// imei
+
+LIBRARY bitgdi.lib			// For drawing
+//LIBRARY etext.lib
+LIBRARY fbscli.lib
+//LIBRARY eikctl.lib
+LIBRARY ws32.lib			// For window redrawing
+LIBRARY bafl.lib			// Used in function for getting drive letter
+//LIBRARY palbview.lib		// for loading png files
+LIBRARY edbms.lib			// for databases
+
+LIBRARY mediaclientimage.lib  // For loading png files - new
+LIBRARY mediaclientaudio.lib  // For playing sound files
+
+LIBRARY apgrfx.lib                      // bring app back to foreground/background 
+LIBRARY sysagt.lib                      // checking if call is active 
+
+
+START WINS      
+// ?wins_specific_information
+END
+
+START MARM
+// ?marm_specific_information
+END
+
+// Other possible keywords:
+/* 
+START BITMAP ?target
+TARGETPATH   ?emulated_path_on_target_machine
+HEADER
+SOURCEPATH   ?source_path
+SOURCE       ?color_depth ?source_bitmap_list
+END
+*/
+// DEFFILE ?filename
+
+AIF Journey2.aif ..\aif Journey2aif.rss c8 context_pane_icon.bmp context_pane_icon_mask.bmp list_icon.bmp list_icon_mask.bmp
+

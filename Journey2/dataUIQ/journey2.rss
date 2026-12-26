@@ -1,0 +1,727 @@
+// -----------------------------------------------------------
+// This file is automatically created by S2U RSS Converter v1.0.
+// Please review the changes marked with "S2U".
+// -----------------------------------------------------------
+
+/*
+* ============================================================================
+*  Name     : Journey2.rss
+*  Part of  : Journey2
+*  Created  : 04.05.2004 by Andreas Jakl
+*  Description:
+*     This file contains all the resources for the Journey.
+*  Version  : 1.00
+*  Copyright: Schlabo Systems 2004
+* ============================================================================
+*/
+
+//  RESOURCE IDENTIFIER
+// 4 letter ID
+NAME JRN2
+//  INCLUDES
+
+#include <eikon.rh>
+#include "journey2.hrh"
+#include "journey2.loc"
+//#include "Journey2GameText.loc"
+#include <avkon.rsg>
+#include <avkon.rh>
+#include <avkon.mbg>
+
+
+//  CONSTANTS  
+//#define ?constant   ?value
+
+
+//  MACROS  
+//#define ?macro
+
+//  RESOURCE DEFINITIONS 
+
+RESOURCE RSS_SIGNATURE
+	{
+	}
+RESOURCE TBUF
+	{
+	buf = "";
+	}
+
+RESOURCE EIK_APP_INFO
+	{
+
+#ifndef __UIQ__
+	//status_pane = r_status_pane_empty;
+#endif
+	}
+
+// --- Menu-text
+// R_MENU_OPTIONS
+RESOURCE TBUF r_menu_options
+	{
+	buf = qtn_menu_options;
+	}
+// R_MENU_MAINTITLE
+RESOURCE TBUF r_menu_maintitle
+	{
+	buf = qtn_menu_maintitle;
+	}
+// R_MENU_CONTINUE
+RESOURCE TBUF r_menu_continue
+	{
+	buf = qtn_menu_continue;
+	}
+// R_MENU_STARTGAME
+RESOURCE TBUF r_menu_startgame
+	{
+	buf = qtn_menu_startgame;
+	}
+// R_MENU_QUITGAME
+RESOURCE TBUF r_menu_quitgame
+	{
+	buf = qtn_menu_quitgame;
+	}
+// R_MENU_SETTINGS_TITLE
+RESOURCE TBUF r_menu_settings_title
+	{
+	buf = qtn_menu_settings_title;
+	}
+// R_MENU_SETTINGS_SOUND_ON
+RESOURCE TBUF r_menu_settings_sound_on
+	{
+	buf = qtn_menu_settings_sound_on;
+	}
+// R_MENU_SETTINGS_SOUND_OFF
+RESOURCE TBUF r_menu_settings_sound_off
+	{
+	buf = qtn_menu_settings_sound_off;
+	}
+// R_MENU_SETTINGS_SOUND_LOW
+RESOURCE TBUF r_menu_settings_sound_low
+	{
+	buf = qtn_menu_settings_sound_low;
+	}
+// R_MENU_SETTINGS_SOUND_HIGH
+RESOURCE TBUF r_menu_settings_sound_high
+	{
+	buf = qtn_menu_settings_sound_high;
+	}
+// R_MENU_SETTINGS_NUMBERS_ON
+RESOURCE TBUF r_menu_settings_numbers_on
+	{
+	buf = qtn_menu_settings_numbers_on;
+	}
+// R_MENU_SETTINGS_NUMBERS_OFF
+RESOURCE TBUF r_menu_settings_numbers_off
+	{
+	buf = qtn_menu_settings_numbers_off;
+	}
+// R_MENU_SETTINGS_SCR_LINE
+RESOURCE TBUF r_menu_settings_scr_line
+	{
+	buf = qtn_menu_settings_scr_line;
+	}
+// R_MENU_SETTINGS_SCR_PAGE1
+RESOURCE TBUF r_menu_settings_scr_page1
+	{
+	buf = qtn_menu_settings_scr_page1;
+	}
+// R_MENU_SETTINGS_SCR_PAGE
+RESOURCE TBUF r_menu_settings_scr_page
+	{
+	buf = qtn_menu_settings_scr_page;
+	}
+// R_MENU_SETTINGS_LIGHT_ON
+RESOURCE TBUF r_menu_settings_light_on
+	{
+	buf = qtn_menu_settings_light_on;
+	}
+// R_MENU_SETTINGS_LIGHT_OFF
+RESOURCE TBUF r_menu_settings_light_off
+	{
+	buf = qtn_menu_settings_light_off;
+	}
+// R_MENU_HELP_TITLE
+RESOURCE TBUF r_menu_help_title
+	{
+	buf = qtn_menu_help_title;
+	}
+// R_MENU_HELP_SUBTEXT
+RESOURCE TBUF r_menu_help_subtext
+	{
+	buf = qtn_menu_help_subtext;
+	}
+// R_MENU_HELP_ABOUT
+RESOURCE TBUF r_menu_help_about
+	{
+	buf = qtn_menu_help_about;
+	}
+// R_MENU_HELP_ABOUT_SUBTEXT
+RESOURCE TBUF r_menu_help_about_subtext
+	{
+	buf = qtn_menu_help_about_subtext;
+	}
+// R_MENU_HELP_CREDITS
+RESOURCE TBUF r_menu_help_credits
+	{
+	buf = qtn_menu_help_credits;
+	}
+// R_MENU_HELP_CREDITS_SUBTEXT
+RESOURCE TBUF r_menu_help_credits_subtext
+	{
+	buf = qtn_menu_help_credits_subtext;
+	}
+// R_MENU_START_TITLE
+RESOURCE TBUF r_menu_start_title
+	{
+	buf = qtn_menu_start_title;
+	}
+// R_MENU_START_WARNING
+RESOURCE TBUF r_menu_start_warning
+	{
+	buf = qtn_menu_start_warning;
+	}
+// R_MENU_START_YES
+RESOURCE TBUF r_menu_start_yes
+	{
+	buf = qtn_menu_start_yes;
+	}
+// R_MENU_RETURN
+RESOURCE TBUF r_menu_return
+	{
+	buf = qtn_menu_return;
+	}
+// R_MENU_QUIT_SUBTEXT
+RESOURCE TBUF r_menu_quit_subtext
+	{
+	buf = qtn_menu_quit_subtext;
+	}
+// R_MENU_YES
+RESOURCE TBUF r_menu_yes
+	{
+	buf = qtn_menu_yes;
+	}
+// R_MENU_NO
+RESOURCE TBUF r_menu_no
+	{
+	buf = qtn_menu_no;
+	}
+// R_MENU_JOURNEY
+RESOURCE TBUF r_menu_journey
+	{
+	buf = qtn_menu_journey;
+	}
+// R_MENU_GAME_RESUME
+RESOURCE TBUF r_menu_game_resume
+	{
+	buf = qtn_menu_game_resume;
+	}
+// R_MENU_GAME_SAVE
+RESOURCE TBUF r_menu_game_save
+	{
+	buf = qtn_menu_game_save;
+	}
+// R_MENU_GAME_MAINMENU
+RESOURCE TBUF r_menu_game_mainmenu
+	{
+	buf = qtn_menu_game_mainmenu;
+	}
+// R_MENU_GAME_QUITGAME
+RESOURCE TBUF r_menu_game_quitgame
+	{
+	buf = qtn_menu_game_quitgame;
+	}
+// R_MENU_EXIT
+RESOURCE TBUF r_menu_exit
+	{
+	buf = qtn_menu_exit;
+	}
+// R_MENU_OK
+RESOURCE TBUF r_menu_ok
+	{
+	buf = qtn_menu_ok;
+	}
+// R_SK_SELECT
+RESOURCE TBUF r_sk_select
+	{
+	buf = qtn_sk_select;
+	}
+// R_SK_BACK
+RESOURCE TBUF r_sk_back
+	{
+	buf = qtn_sk_back;
+	}
+// R_SK_MENU
+RESOURCE TBUF r_sk_menu
+	{
+	buf = qtn_sk_menu;
+	}
+// R_SK_QUIT
+RESOURCE TBUF r_sk_quit
+	{
+	buf = qtn_sk_quit;
+	}
+// R_SK_LOOK
+RESOURCE TBUF r_sk_look
+	{
+	buf = qtn_sk_look;
+	}
+// R_SK_USE
+RESOURCE TBUF r_sk_use
+	{
+	buf = qtn_sk_use;
+	}
+// R_SK_TAKE
+RESOURCE TBUF r_sk_take
+	{
+	buf = qtn_sk_take;
+	}
+// R_SK_TALK
+RESOURCE TBUF r_sk_talk
+	{
+	buf = qtn_sk_talk;
+	}
+// R_SK_INVENTORY
+RESOURCE TBUF r_sk_inventory
+	{
+	buf = qtn_sk_inventory;
+	}
+// R_CONTINUE
+RESOURCE TBUF r_continue
+	{
+	buf = qtn_continue;
+	}
+// R_DEMOVERSION
+RESOURCE TBUF r_demoversion
+	{
+	buf = qtn_demoversion;
+	}
+// R_APP_CAPTION_STRING
+RESOURCE TBUF r_app_caption_string
+	{
+	buf = qtn_app_caption_string;
+	}
+// R_APP_SHORT_CAPTION_STRING
+RESOURCE TBUF r_app_short_caption_string
+	{
+	buf = qtn_app_short_caption_string;
+	}
+// R_NONET
+RESOURCE TBUF r_nonet
+	{
+	buf = qtn_nonet;
+	}
+// R_HELP_ABOUT
+RESOURCE TBUF r_help_about
+	{
+	buf = qtn_help_about;
+	}
+// R_INV_LOOK
+RESOURCE TBUF r_inv_look
+	{
+	buf = qtn_inv_look;
+	}
+// R_INV_USE
+RESOURCE TBUF r_inv_use
+	{
+	buf = qtn_inv_use;
+	}
+// R_INV_USEWITHOBJ
+RESOURCE TBUF r_inv_usewithobj
+	{
+	buf = qtn_inv_usewithobj;
+	}
+// R_INV_USEWITHINV
+RESOURCE TBUF r_inv_usewithinv
+	{
+	buf = qtn_inv_usewithinv;
+	}
+// R_REG_NO
+RESOURCE TBUF r_reg_no
+	{
+	buf = qtn_reg_no;
+	}
+// R_REG_ACT
+RESOURCE TBUF r_reg_act
+	{
+	buf = qtn_reg_act;
+	}
+/*
+RESOURCE TBUF r_menu_reg_ok_subtext { buf = qtn_menu_reg_ok_subtext; }     // R_MENU_REG_OK_SUBTEXT
+RESOURCE TBUF r_menu_reg_fail_subtext { buf = qtn_menu_reg_fail_subtext; } // R_MENU_REG_FAIL_SUBTEXT
+RESOURCE TBUF r_reg_instructions { buf = qtn_reg_instructions; }           // R_REG_INSTRUCTIONS
+RESOURCE TBUF r_menu_reg_ok_title { buf = qtn_menu_reg_ok_title; }         // R_MENU_REG_OK_TITLE
+RESOURCE TBUF r_menu_reg_fail_title { buf = qtn_menu_reg_fail_title; }     // R_MENU_REG_FAIL_TITLE
+RESOURCE TBUF r_demo_end_title { buf = qtn_demo_end_title; }               // R_DEMO_END_TITLE
+RESOURCE TBUF r_demo_end { buf = qtn_demo_end; }                           // R_DEMO_END
+RESOURCE TBUF r_demo { buf = qtn_demo; }                                   // R_DEMO
+*/
+
+//----------------------------------------------------
+//   
+//    r_journey2_hotkeys
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE HOTKEYS r_journey2_hotkeys
+	{
+
+	control =
+
+		{
+
+		HOTKEY
+			{
+			command = EAknCmdExit;
+			key = 'e';
+			}
+		};
+
+
+	}
+
+//----------------------------------------------------
+//   
+//    r_journey2_view1
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE AVKON_VIEW r_journey2_view1
+	{
+
+	hotkeys = r_journey2_hotkeys;
+	menubar = r_journey2_menubar_view1;
+	cba = r_journey2_softkeys_game;
+	}
+
+//----------------------------------------------------
+// S2U information: UIQ doesn't use CBA; S2U converts CBA to TOOLBAR/DLG_BUTTONS
+//RESOURCE CBA r_journey2_softkeys_options_exit {...}
+RESOURCE TOOLBAR r_journey2_softkeys_options_exit
+	{
+	flags = EEikToolBarHorizontal;
+	breadth = 20;
+	controls =
+
+		{
+
+		TBAR_BUTTON
+			{
+			id = EJourney2CmdMenu;
+			flags = EEikToolBarCtrlHasSetMinLength;
+			length = 60;
+			txt = qtn_menu_options;
+			},
+		TBAR_BUTTON
+			{
+			id = EJourney2CmdExit;
+			flags = EEikToolBarCtrlHasSetMinLength;
+			length = 60;
+			txt = qtn_menu_exit;
+			}
+		};
+	}
+RESOURCE DLG_BUTTONS r_journey2_softkeys_options_exit_FOR_DIALOG
+	{
+	buttons =
+		{
+		DLG_BUTTON
+			{
+			id = EJourney2CmdMenu;
+			 button = CMBUT
+				{
+				txt = qtn_menu_options;
+				};
+			},
+		DLG_BUTTON
+			{
+			id = EJourney2CmdExit;
+			 button = CMBUT
+				{
+				txt = qtn_menu_exit;
+				};
+			}
+		};
+	}
+
+
+
+
+
+//----------------------------------------------------
+//   
+//    r_journey2_menubar_view1
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE MENU_BAR r_journey2_menubar_view1
+	{
+
+	titles =
+
+		{
+
+		MENU_TITLE
+			{
+			menu_pane = r_journey2_app_menu;
+			txt = "App";
+			},
+
+		MENU_TITLE
+			{
+			menu_pane = r_journey2_view1_menu;
+			txt = "View1";
+			}
+		};
+
+
+	}
+
+//----------------------------------------------------
+//   
+//    r_journey2_view1_menu
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE MENU_PANE r_journey2_view1_menu
+	{
+
+	items =
+
+		{
+
+		MENU_ITEM
+			{
+			command = EJourney2CmdStartGame;
+			txt = qtn_menu_startgame;
+			flags = EEikMenuItemSeparatorAfter;
+			},
+
+		MENU_ITEM
+			{
+			command = EJourney2CmdContinueGame;
+			txt = qtn_menu_continue;
+			}
+		};
+
+
+	}
+
+//----------------------------------------------------
+//   
+//    r_journey2_view2
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE AVKON_VIEW r_journey2_view2
+	{
+
+	hotkeys = r_journey2_hotkeys;
+	menubar = r_journey2_menubar_view2;
+	cba = r_journey2_softkeys_game;
+	}
+
+
+//----------------------------------------------------
+//   
+//    r_journey2_cba_view2
+//    ?description
+//
+//----------------------------------------------------
+// S2U information: UIQ doesn't use CBA; S2U converts CBA to TOOLBAR/DLG_BUTTONS
+//RESOURCE CBA r_journey2_softkeys_game {...}
+RESOURCE TOOLBAR r_journey2_softkeys_game
+	{
+	flags = EEikToolBarHorizontal;
+	breadth = 20;
+	controls =
+
+		{
+
+		TBAR_BUTTON
+			{
+			id = EJourney2CmdGameLeft;
+			flags = EEikToolBarCtrlHasSetMinLength;
+			length = 60;
+			txt = "";
+			},
+		TBAR_BUTTON
+			{
+			id = EJourney2CmdGameRight;
+			flags = EEikToolBarCtrlHasSetMinLength;
+			length = 60;
+			txt = "";
+			}
+		};
+	}
+RESOURCE DLG_BUTTONS r_journey2_softkeys_game_FOR_DIALOG
+	{
+	buttons =
+		{
+		DLG_BUTTON
+			{
+			id = EJourney2CmdGameLeft;
+			 button = CMBUT
+				{
+				txt = "";
+				};
+			},
+		DLG_BUTTON
+			{
+			id = EJourney2CmdGameRight;
+			 button = CMBUT
+				{
+				txt = "";
+				};
+			}
+		};
+	}
+
+
+
+
+
+//----------------------------------------------------
+//   
+//    r_journey2_menubar_view2
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE MENU_BAR r_journey2_menubar_view2
+	{
+
+	titles =
+
+		{
+
+		MENU_TITLE
+			{
+			menu_pane = r_journey2_app_menu;
+			txt = "App";
+			},
+
+		MENU_TITLE
+			{
+			menu_pane = r_journey2_view2_menu;
+			txt = "View2";
+			}
+		};
+
+
+	}
+
+//----------------------------------------------------
+//   
+//    r_journey2_view2_menu
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE MENU_PANE r_journey2_view2_menu
+	{
+
+	items =
+
+		{
+
+		MENU_ITEM
+			{
+			command = EJourney2CmdReturnToMenu;
+			txt = qtn_menu_return;
+			}
+		};
+
+
+	}
+
+//----------------------------------------------------
+//   
+//    r_journey2_app_menu
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE MENU_PANE r_journey2_app_menu
+	{
+
+	items =
+
+		{
+
+		MENU_ITEM
+			{
+			command = EAknCmdExit;
+			txt = qtn_menu_exit;
+			}
+		};
+
+
+	}
+
+
+
+//----------------------------------------------------
+//   
+//    r_status_pane_empty
+//    ?description
+//
+//----------------------------------------------------
+//
+RESOURCE STATUS_PANE_APP_MODEL r_status_pane_empty
+	{
+
+#ifndef __UIQ__
+	layout = R_AVKON_STATUS_PANE_LAYOUT_EMPTY;
+#endif
+	}
+
+
+//-----------------------------------------------------------------------------
+//    Activation code query
+//
+RESOURCE DIALOG r_text_query
+	{
+
+	flags = EGeneralQueryFlags;
+	// S2U information: UIQ dialogs don't use CBA, but DLG_BUTTONS instead; S2U povides the appropriate DLG_BUTTONS
+	//buttons = R_AVKON_SOFTKEYS_OK_CANCEL;
+	buttons = R_AVKON_SOFTKEYS_OK_CANCEL_FOR_DIALOG;
+	items =
+
+		{
+
+		DLG_LINE
+			{
+
+			type = EAknCtQuery;
+			id = EGeneralQuery;
+			 control = AVKON_DATA_QUERY
+				{
+
+				layout = EDataLayout;
+				label = qtn_reg_act;
+				 control = EDWIN
+					{
+
+					flags = EEikEdwinJustAutoCurEnd;
+					maxlength = 20;
+					lines = 1;
+					// S2U warning: Resource attribute allowed_input_modes is Series 60 specific
+					//allowed_input_modes = EAknEditorNumericInputMode;
+					// S2U warning: Resource attribute default_input_mode is Series 60 specific
+					//default_input_mode = EAknEditorNumericInputMode;
+					};
+				};
+			}
+		};
+
+
+	}
+
+
+// End of File

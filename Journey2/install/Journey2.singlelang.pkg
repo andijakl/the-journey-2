@@ -1,0 +1,56 @@
+;
+; Installation file for Journey application
+;
+;Languages
+&EN
+;
+; UID is the app's UID
+;
+#{"Journey II"},(0x1020229E),1,04,0
+;
+;Supports Series 60 v 0.9
+;This line indicates that this installation is for the Series 60 platform v0.9
+;This line must appear _exactly_ as shown below in the sis file
+;If this line is missing or incorrect, the sis file will not be able
+;to be installed on Series 60 v0.9 platforms
+(0x101F6F88), 0, 0, 0, {"Series60ProductID"}
+
+; --- Files to install
+;
+"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2.app"         -"!:\system\apps\Journey2\Journey2.app"
+"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2.aif"         -"!:\system\apps\Journey2\Journey2.aif"
+
+;
+; --- List of files of which only one will be installed -
+"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2.rsc"  -"!:\system\apps\Journey2\Journey2.rsc" 
+"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2_caption.rsc" -"!:\system\apps\Journey2\Journey2_caption.rsc" 
+
+; --- Gametext
+"\Symbian\dev\Journey2\data\journey2_eng.db"                     -"!:\system\apps\Journey2\journey2.db"
+
+; --- Bitmaps
+"\Symbian\dev\Journey2\data\menu_bg.dat"                     -"!:\system\apps\Journey2\menu_bg.dat"
+"\Symbian\dev\Journey2\data\game_bg.dat"                     -"!:\system\apps\Journey2\game_bg.dat"
+"\Symbian\dev\Journey2\data\icons_activated.dat"             -"!:\system\apps\Journey2\icons_activated.dat"
+"\Symbian\dev\Journey2\data\icons_deactivated.dat"           -"!:\system\apps\Journey2\icons_deactivated.dat"
+"\Symbian\dev\Journey2\data\arrows.dat"                      -"!:\system\apps\Journey2\arrows.dat"
+"\Symbian\dev\Journey2\data\symbol_ok.dat"                   -"!:\system\apps\Journey2\symbol_ok.dat"
+"\Symbian\dev\Journey2\data\numbers.dat"                     -"!:\system\apps\Journey2\numbers.dat"
+"\Symbian\dev\Journey2\data\numbers_m.dat"                   -"!:\system\apps\Journey2\numbers_m.dat"
+"\Symbian\dev\Journey2\data\story_0.dat"                     -"!:\system\apps\Journey2\story_0.dat"
+"\Symbian\dev\Journey2\data\story_1.dat"                     -"!:\system\apps\Journey2\story_1.dat"
+"\Symbian\dev\Journey2\data\story_2.dat"                     -"!:\system\apps\Journey2\story_2.dat"
+"\Symbian\dev\Journey2\data\story_3.dat"                     -"!:\system\apps\Journey2\story_3.dat"
+"\Symbian\dev\Journey2\data\story_4.dat"                     -"!:\system\apps\Journey2\story_4.dat"
+"\Symbian\dev\Journey2\data\story_5.dat"                     -"!:\system\apps\Journey2\story_5.dat"
+; --- Sounds
+"\Symbian\dev\Journey2\data\area_1.dat"                      -"!:\system\apps\Journey2\area_1.dat"
+"\Symbian\dev\Journey2\data\area_2.dat"                      -"!:\system\apps\Journey2\area_2.dat"
+"\Symbian\dev\Journey2\data\area_3.dat"                      -"!:\system\apps\Journey2\area_3.dat"
+"\Symbian\dev\Journey2\data\area_4.dat"                      -"!:\system\apps\Journey2\area_4.dat"
+"\Symbian\dev\Journey2\data\area_5.dat"                      -"!:\system\apps\Journey2\area_5.dat"
+"\Symbian\dev\Journey2\data\area_6.dat"                      -"!:\system\apps\Journey2\area_6.dat"
+
+; --- Remove INI file when uninstalling the app.
+""-"c:\system\apps\Journey2\Journey2.ini",FN
+""-"!:\system\apps\Journey2\Progress2.dat",FN

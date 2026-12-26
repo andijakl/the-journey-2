@@ -1,0 +1,103 @@
+/*
+* ============================================================================
+*  Name     : journey2.l01
+*  Part of  : Journey
+*  Created  : 04.05.2004 by Andreas Jakl
+*  Description:
+*     English localisation file.
+*  -------------------------------------------------------------------
+*  Version  : 1.00
+*  Copyright: Schlabo Systems 2004
+* ============================================================================
+*/
+
+// LOCALISATION STRINGS
+
+#define qtn_menu_options "Options"
+
+// Main menu
+#define qtn_menu_maintitle "The Journey II"
+#define qtn_menu_continue "Continue Game"
+#define qtn_menu_startgame "Start New Game"
+#define qtn_menu_quitgame "Quit Game"
+
+// Settings menu
+#define qtn_menu_settings_title "Settings"
+#define qtn_menu_settings_sound_on "Sound Activated"
+#define qtn_menu_settings_sound_off "Sound Deactivated"
+#define qtn_menu_settings_sound_low "Volume Low"
+#define qtn_menu_settings_sound_high "Volume High"
+#define qtn_menu_settings_numbers_on "Menu Numbers Visible"
+#define qtn_menu_settings_numbers_off "Menu Numbers Invisible"
+#define qtn_menu_settings_scr_line "Scrolling: Line by Line"
+#define qtn_menu_settings_scr_page1 "Scrolling: Page minus 1 Line"
+#define qtn_menu_settings_scr_page "Scrolling: Full Page"
+#define qtn_menu_settings_light_on "Backlight: Always on"
+#define qtn_menu_settings_light_off "Backlight: Normal"
+
+
+// Help menu
+#define qtn_menu_help_title "Help"
+#define qtn_menu_help_subtext "Choose a topic"
+#define qtn_menu_help_about "About"
+#define qtn_menu_help_about_subtext "Version 1.04\nDeveloped by\nMopius\n     www.mopius.com     "
+#define qtn_menu_help_credits "Credits"
+#define qtn_menu_help_credits_subtext "Concept, Design and\nImplementation by\nMopius\nGame Graphics by\nManuela Waldner\nQuality Assurance by\nStefan Jakl"
+
+// Register menu
+#define qtn_menu_reg_title "Register"
+#define qtn_menu_reg_instructions "Instructions"
+#define qtn_menu_reg_viewreg "View Reg. Number"
+#define qtn_menu_reg_enteract "Enter Activation Code"
+
+// Start new game - warning menu
+#define qtn_menu_start_title "New Game"
+#define qtn_menu_start_warning "Warning: This will\ndelete the saved game."
+#define qtn_menu_start_yes "Start New Game"
+#define qtn_menu_return "Return to Menu"
+
+// Really quit menu
+#define qtn_menu_quit_subtext "Really quit the game?"
+#define qtn_menu_yes "Yes"
+#define qtn_menu_no "No"
+
+// Ingame menu
+#define qtn_menu_journey "The Journey II"
+#define qtn_menu_game_resume "Resume Game"
+#define qtn_menu_game_save "Save Progress"
+#define qtn_menu_game_mainmenu "Return to Main Menu"
+#define qtn_menu_game_quitgame "Quit Game"
+
+#define qtn_menu_exit "Exit"
+#define qtn_menu_ok				"Ok"
+
+// Softkeys
+#define qtn_sk_select			"Select"
+#define qtn_sk_back				"Back"
+#define qtn_sk_menu				"Menu"
+#define qtn_sk_quit				"Quit"
+#define qtn_sk_look				"Look"
+#define qtn_sk_use				"Use"
+#define qtn_sk_take				"Take"
+#define qtn_sk_talk				"Talk"
+#define qtn_sk_inventory		"Inventory"
+
+#define qtn_continue			"Continue"
+#define qtn_demoversion			"Demo Version"
+
+#define qtn_app_caption_string "Journey II"
+#define qtn_app_short_caption_string "Journey II"
+
+#define qtn_nonet "Unable to get location. Maybe you do not have reception. If you do, try to initiate a call (for example to yourself), stop it before the phone connects and restart the game."
+
+// Ingame-Text
+#define qtn_inv_look			"Look"
+#define qtn_inv_use				"Use"
+#define qtn_inv_usewithobj		"Use With Object..."
+#define qtn_inv_usewithinv		"Use With Inventory..."
+
+// Registration stuff
+#define qtn_reg_no "Your registration number:\n"
+#define qtn_reg_act "Enter activation code:"
+
+// End of File

@@ -1,0 +1,21 @@
+/*
+* ============================================================================
+*  Name     : Journey2_caption.rss
+*  Part of  : Journey2
+*  Created  : 04.05.2004 by Andreas Jakl
+*  Description:
+*     Caption file for Journey.
+*  Version  : 1.00
+*  Copyright: Schlabo Systems 2004
+* ============================================================================
+*/
+
+#include "journey2.loc"
+#include "journey2gametext.loc"
+#include <apcaptionfile.rh>
+
+RESOURCE CAPTION_DATA
+{
+    caption=qtn_app_caption_string;
+    shortcaption=qtn_app_short_caption_string;
+}

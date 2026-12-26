@@ -1,0 +1,111 @@
+; -----------------------------------------------------------
+; This file is automatically created by S2U PKG Converter v1.0.
+; Please review the changes marked with "S2U".
+; -----------------------------------------------------------
+
+;
+; Installation file for Journey application
+;
+;Languages
+&EN,GE
+;
+; UID is the app's UID
+;
+#{"Journey II", "Journey II"},(0x1020229E),1,04,0
+
+; S2U information: Added UIQ 2.x as a requisite
+; Supports UIQ 2.x
+(0x101F617B), 2, 0, 0, {"UIQ20ProductID", "UIQ20ProductID"}
+
+; S2U information: Added S2U RTE v1.0.24 as a requisite
+; Depends on S2U RTE being installed
+;(0x1020317B), 1, 0, 24, {"S2U Run-Time Environment"}
+; Alternatively S2U RTE can be embedded:
+@"s2u_rte.sis",(0x1020317B)
+; Optionally S2U RTE add-ons can be used as a requisite:
+;(0x1020317F), 1, 0, 24, {"S2U Photoalbum Add-on"}
+;(0x10203180), 1, 0, 24, {"S2U Phonebook Add-on"}
+; or as embedded SIS:
+;@"s2u_palb.sis",(0x1020317F)
+;@"s2u_pbk.sis",(0x10203180)
+
+;
+;Supports Series 60 v 0.9
+;This line indicates that this installation is for the Series 60 platform v0.9
+;This line must appear _exactly_ as shown below in the sis file
+;If this line is missing or incorrect, the sis file will not be able
+;to be installed on Series 60 v0.9 platforms
+; S2U information: Removed (commented out) Series 60 requisite
+;(0x101F6F88), 0, 0, 0, {"Series60ProductID"}
+;
+; --- Display Licence
+;
+; S2U information: Added S2U UPI file installation
+; Please uncomment the next line upon receiving of UPI file
+"1020229E.key"-"C:\system\data\S2U\1020229E.key"
+
+
+; --- Files to install
+;
+; S2U information: Replaced path for file Journey2.app
+;"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2.app"         -"!:\system\apps\Journey2\Journey2.app"
+"\symbian\UIQ_21\epoc32\release\armi\urel\Journey2.app"         -"!:\system\apps\Journey2\Journey2.app"
+; S2U information: Replaced path for file Journey2.aif
+;"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2.aif"         -"!:\system\apps\Journey2\Journey2.aif"
+"\symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2.aif"         -"!:\system\apps\Journey2\Journey2.aif"
+
+;
+; --- List of files of which only one will be installed -
+;
+; S2U information: Replaced path for file Journey2.rsc
+;"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2.rsc"-"!:\system\apps\Journey2\Journey2.rsc"
+;"\symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2.rsc"-"!:\system\apps\Journey2\Journey2.rsc"
+; S2U information: Replaced path for file Journey2_caption.rsc
+;"\Symbian\6.1\Series60\Epoc32\release\armi\urel\Journey2_caption.rsc"-"!:\system\apps\Journey2\Journey2_caption.rsc"
+;"\symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2_caption.rsc"-"!:\system\apps\Journey2\Journey2_caption.rsc"
+
+{ 
+	"\Symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2.r01" 
+	"\Symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2.r03" 
+}  -"!:\system\apps\Journey2\Journey2.rsc" 
+{ 
+	"\Symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2_caption.r01" 
+	"\Symbian\UIQ_21\epoc32\data\z\system\apps\Journey2\Journey2_caption.r03" 
+}  -"!:\system\apps\Journey2\Journey2_caption.rsc" 
+
+
+; --- Gametext
+;"\Symbian\dev\Journey2\dataUIQ\journey2.db"                     -"!:\system\apps\Journey2\journey2.db"
+;"\Symbian\dev\Journey2\data\journey2.db"                     -"!:\system\apps\Journey2\journey2.db"
+
+{ 
+	"\Symbian\dev\Journey2\data\journey2_eng.db" 
+	"\Symbian\dev\Journey2\data\journey2_ger.db" 
+}  -"!:\system\apps\Journey2\journey2.db" 
+
+; --- Bitmaps
+"\Symbian\dev\Journey2\dataUIQ\menu_bg.dat"                     -"!:\system\apps\Journey2\menu_bg.dat"
+"\Symbian\dev\Journey2\dataUIQ\game_bg.dat"                     -"!:\system\apps\Journey2\game_bg.dat"
+"\Symbian\dev\Journey2\dataUIQ\icons_activated.dat"             -"!:\system\apps\Journey2\icons_activated.dat"
+"\Symbian\dev\Journey2\dataUIQ\icons_deactivated.dat"           -"!:\system\apps\Journey2\icons_deactivated.dat"
+"\Symbian\dev\Journey2\dataUIQ\arrows.dat"                      -"!:\system\apps\Journey2\arrows.dat"
+"\Symbian\dev\Journey2\dataUIQ\symbol_ok.dat"                   -"!:\system\apps\Journey2\symbol_ok.dat"
+"\Symbian\dev\Journey2\dataUIQ\numbers.dat"                     -"!:\system\apps\Journey2\numbers.dat"
+"\Symbian\dev\Journey2\dataUIQ\numbers_m.dat"                   -"!:\system\apps\Journey2\numbers_m.dat"
+"\Symbian\dev\Journey2\dataUIQ\story_0.dat"                     -"!:\system\apps\Journey2\story_0.dat"
+"\Symbian\dev\Journey2\dataUIQ\story_1.dat"                     -"!:\system\apps\Journey2\story_1.dat"
+"\Symbian\dev\Journey2\dataUIQ\story_2.dat"                     -"!:\system\apps\Journey2\story_2.dat"
+"\Symbian\dev\Journey2\dataUIQ\story_3.dat"                     -"!:\system\apps\Journey2\story_3.dat"
+"\Symbian\dev\Journey2\dataUIQ\story_4.dat"                     -"!:\system\apps\Journey2\story_4.dat"
+"\Symbian\dev\Journey2\dataUIQ\story_5.dat"                     -"!:\system\apps\Journey2\story_5.dat"
+; --- Sounds
+"\Symbian\dev\Journey2\dataUIQ\area_1.dat"                      -"!:\system\apps\Journey2\area_1.dat"
+"\Symbian\dev\Journey2\dataUIQ\area_2.dat"                      -"!:\system\apps\Journey2\area_2.dat"
+"\Symbian\dev\Journey2\dataUIQ\area_3.dat"                      -"!:\system\apps\Journey2\area_3.dat"
+"\Symbian\dev\Journey2\dataUIQ\area_4.dat"                      -"!:\system\apps\Journey2\area_4.dat"
+"\Symbian\dev\Journey2\dataUIQ\area_5.dat"                      -"!:\system\apps\Journey2\area_5.dat"
+"\Symbian\dev\Journey2\dataUIQ\area_6.dat"                      -"!:\system\apps\Journey2\area_6.dat"
+
+; --- Remove INI file when uninstalling the app.
+""-"c:\system\apps\Journey2\Journey2.ini",FN
+""-"!:\system\apps\Journey2\Progress2.dat",FN

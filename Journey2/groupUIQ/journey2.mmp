@@ -1,0 +1,168 @@
+// -----------------------------------------------------------
+// This file is automatically created by S2U MMP Converter v1.0.
+// Please review the changes marked with "S2U".
+// -----------------------------------------------------------
+
+// S2U information: S2U provides 2 macros to be used in C++: __UIQ__ and S602UIQ
+MACRO	__UIQ__
+MACRO	S602UIQ
+
+/*
+* ============================================================================
+*  Name     : Journey2.mmp
+*  Part of  : Journey2
+*  Created  : 04.05.2004 by Andreas Jakl
+*  Description:
+*     This is the project specification file for Journey.
+*  Version  : 1.00
+*  Copyright: Schlabo Systems 2004
+* ============================================================================
+*/
+
+TARGET	Journey2.app
+TARGETTYPE	app
+UID	0x100039CE 0x1020229E
+TARGETPATH	\system\apps\Journey2
+
+//LANG	SC
+LANG     01 03
+
+SOURCEPATH	..\src
+SOURCE	Journey2App.cpp
+SOURCE	Journey2AppUi.cpp
+SOURCE	Journey2Document.cpp
+SOURCE	Journey2CMenu.cpp
+SOURCE	Journey2VMenu.cpp
+SOURCE	Journey2VGame.cpp
+SOURCE	Journey2CGame.cpp
+
+// Direct game-relevant extensions
+SOURCE	Journey2Functions.cpp
+SOURCE	Journey2Engine.cpp
+SOURCE	Journey2Location.cpp
+SOURCE	Journey2Story.cpp
+
+// Common utility functions
+SOURCE	TextBox.cpp
+SOURCE	Menu.cpp
+SOURCE	bitmapmethods.cpp
+SOURCE	PngLoader.cpp
+SOURCE	playerAdapter.cpp
+SOURCE	soundManager.cpp
+SOURCE	SecurityManager.cpp
+SOURCE	DbEngine.cpp
+
+// Adventure Engine
+SOURCE	.\AdventureEngine\AWorld.cpp
+SOURCE	.\AdventureEngine\ACutscene.cpp
+SOURCE	.\AdventureEngine\ARoom.cpp
+SOURCE	.\AdventureEngine\ARoomState.cpp
+SOURCE	.\AdventureEngine\AAction.cpp
+SOURCE	.\AdventureEngine\AObj.cpp
+SOURCE	.\AdventureEngine\AObjState.cpp
+SOURCE	.\AdventureEngine\AObjTakeableState.cpp
+SOURCE	.\AdventureEngine\AObjUseableState.cpp
+SOURCE	.\AdventureEngine\AObjPersonState.cpp
+SOURCE	.\AdventureEngine\AObjInventoryState.cpp
+SOURCE	.\AdventureEngine\AInventory.cpp
+SOURCE	.\AdventureEngine\AIcons.cpp
+
+
+// S2U information: different resource files are used on Series 60 and UIQ
+//RESOURCE	..\data\Journey2.rss
+RESOURCE	..\dataUIQ\Journey2.rss
+// S2U information: different resource files are used on Series 60 and UIQ
+//RESOURCE	..\data\Journey2_caption.rss
+RESOURCE	..\dataUIQ\Journey2_caption.rss
+
+USERINCLUDE	.
+// S2U information: USERINCLUDE ..\group added to handle includes from the original USERINCLUDE . path
+USERINCLUDE	..\group
+USERINCLUDE	..\inc
+USERINCLUDE	..\inc\AdventureEngine
+
+SYSTEMINCLUDE	.
+// S2U information: SYSTEMINCLUDE ..\group added to handle includes from the original SYSTEMINCLUDE . path
+SYSTEMINCLUDE	..\group
+// S2U information: SYSTEMINCLUDE \epoc32\include must be preceeded by S2U include directory
+SYSTEMINCLUDE	\epoc32\include\s602UIQ
+SYSTEMINCLUDE	\epoc32\include
+
+LIBRARY	euser.lib
+LIBRARY	apparc.lib
+LIBRARY	cone.lib
+LIBRARY	eikcore.lib
+// S2U information: library avkon.lib is Series 60 specific; S2U provides its functionality on UIQ
+//LIBRARY	avkon.lib
+LIBRARY	s602uiq.lib
+LIBRARY	eikcoctl.lib
+LIBRARY	eikctl.lib
+LIBRARY	ws32.lib
+LIBRARY	egul.lib
+LIBRARY	gdi.lib
+LIBRARY	eikdlg.lib
+LIBRARY	fbscli.lib
+LIBRARY	bafl.lib
+LIBRARY	bitgdi.lib
+LIBRARY	efsrv.lib
+LIBRARY	form.lib
+LIBRARY	insock.lib
+LIBRARY	qikctl.lib
+LIBRARY	bmpanim.lib
+LIBRARY	etext.lib
+LIBRARY	eikfile.lib
+LIBRARY	apgrfx.lib
+LIBRARY	uiklaf.lib
+//LIBRARY eikcoctl.lib
+LIBRARY etelmm.lib
+//LIBRARY mobinfo.lib
+LIBRARY plpvariant.lib
+
+// For writing to and reading from files
+LIBRARY	estor.lib
+// Telephony server - getting cell id + imei
+LIBRARY	etel.lib
+// Getting cell id + imei
+// S2U warning: library gsmbas.lib is Series 60 specific and unsupported on UIQ - commented out
+//LIBRARY	gsmbas.lib
+// imei
+LIBRARY	commdb.lib
+
+// For drawing
+//LIBRARY etext.lib
+//LIBRARY eikctl.lib
+// For window redrawing
+// Used in function for getting drive letter
+//LIBRARY palbview.lib		// for loading png files
+// for databases
+LIBRARY	edbms.lib
+
+// For loading png files - new
+LIBRARY	mediaclientimage.lib
+// For playing sound files
+LIBRARY	mediaclientaudio.lib
+
+// bring app back to foreground/background
+// checking if call is active
+LIBRARY	sysagt.lib
+
+START	WINS
+// ?wins_specific_information
+END
+
+START	MARM
+// ?marm_specific_information
+END
+
+// Other possible keywords:
+/*
+START BITMAP ?target
+TARGETPATH   ?emulated_path_on_target_machine
+HEADER
+SOURCEPATH   ?source_path
+SOURCE       ?color_depth ?source_bitmap_list
+END
+*/
+// DEFFILE ?filename
+
+AIF	Journey2.aif ..\aif Journey2aif.rss c8 icon_32x32.bmp icon_32x32_mask.bmp icon_20x16.bmp icon_20x16_mask.bmp
