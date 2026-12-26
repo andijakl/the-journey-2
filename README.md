@@ -11,9 +11,9 @@ A location-based adventure game for Symbian phones, released by Mopius in 2004. 
 
 *Series 60 version (176 × 208 pixels)*
 
-This repository contains the source code of version 1.04, the last version of the game, for Series 60 and UIQ phones. The UIQ version can also be played on the touch screen.
+This repository contains the source code of the game for Series 60 and UIQ phones. The UIQ version can also be played on the touch screen.
 
-> **Original code:** this branch contains the code as it was in 2005. The [`main`](../../tree/main) branch fixes bugs that were found later.
+> **Original code:** the [`original`](../../tree/original) branch contains the last version of the game, 1.04, as it was in 2005. This `main` branch is based on it and [fixes bugs](#bug-fixes) that were found later.
 
 ## The game
 
@@ -68,6 +68,18 @@ Within `Journey2`:
 3. The game loads its text from the database, using the IDs in `GameTextDefines.h`.
 
 The generated files are included, so you only need these steps to change the text.
+
+## Bug fixes
+
+The `main` branch differs from the [original code](../../tree/original) in these points. The story, text and graphics are unchanged.
+
+- **Saved games:** the game saves to a temporary file first, so a failed save no longer destroys the previous one. A damaged saved game no longer blocks the start.
+- **Full storage or memory:** the game can still be started, played and closed. Most memory leaks in these situations are fixed.
+- **Location detection:** it continues after the phone has lost its network. The minimum stay of 45 seconds at a location now also applies when returning to known locations.
+- **Text and menus:** scrolling quickly no longer skips text, shows empty pages or crashes the game. Shadows of very tall menus no longer write outside the screen memory.
+- **Phone calls and input:** calls, timers and key presses no longer crash the game while it is closing or loading a picture.
+
+The fixes were checked on a PC with a simple replacement for the Symbian functions, but not on a phone.
 
 ## Building
 
