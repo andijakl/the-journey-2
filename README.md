@@ -1,6 +1,6 @@
 # The Journey II
 
-A location-based adventure game for Symbian phones, released by Mopius in 2004. You play a detective who has to solve a mysterious case, and to get from one scene to the next, you have to go outside and walk there.
+A location-based adventure game for Symbian phones, created by Andreas Jakl and released in 2004. You play a detective who has to solve a mysterious case, and to get from one scene to the next, you have to go outside and walk there.
 
 <p>
   <img src="screenshots/s60-menu.png" alt="Main menu on Series 60" width="176">
@@ -103,6 +103,8 @@ The game was sold with a demo mode that ended after the first three locations, a
 
 ## License
 
-© 2004–2005 Mopius. Released under the [MIT License](LICENSE).
+© 2004–2005 Andreas Jakl. Released under the [MIT License](LICENSE).
+
+The game was originally published under the name Mopius, which was Andreas Jakl's sole proprietorship at the time. That is why the name still appears in the game and in the source files. Mopius still exists today, but Andreas Jakl is no longer part of it.
 
 `bitmapmethods` and `playeradapter` are based on Nokia's example code from the Series 60 SDK. They keep Nokia's copyright notice and are not covered by the MIT License.
