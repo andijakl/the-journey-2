@@ -11,9 +11,11 @@ A location-based adventure game for Symbian phones, created by Andreas Jakl and 
 
 *Series 60 version (176 × 208 pixels)*
 
-This repository contains the source code of the game for Series 60 and UIQ phones. The UIQ version can also be played on the touch screen.
+**Project website:** [journey2.andreasjakl.com](https://journey2.andreasjakl.com/), with background information, screenshots and a walkthrough
 
-> **Original code:** the [`original`](../../tree/original) branch contains the last version of the game, 1.04, as it was in 2005. This `main` branch is based on it and [fixes bugs](#bug-fixes) that were found later.
+This repository contains the source code of the game for Series 60 and UIQ phones. The UIQ version can also be played on the touch screen. A later version for Symbian touchscreen phones, released in 2011, is not included.
+
+> **Original code:** the [`original`](../../tree/original) branch contains the last version for these phones, 1.04, as it was in 2005. This `main` branch is based on it and [fixes bugs](#bug-fixes) that were found later.
 
 ## The game
 
